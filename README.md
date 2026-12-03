@@ -63,7 +63,7 @@ Pada proyek ini, mahasiswa diharapkan dapat:
 
 Permainan daring (*online gaming*) telah bertransformasi menjadi salah satu media hiburan harian, interaksi sosial, dan sarana rekreasi paling masif di era digital. Meskipun aktivitas bermain game dapat memberikan stimulasi kognitif dan relaksasi, keterlibatan waktu yang berlebihan dan kompulsi bermain yang tidak terkendali memiliki konsekuensi psikologis yang signifikan. Pada tahun 2018, *World Health Organization* (WHO) secara resmi mengukuhkan *Gaming Disorder* sebagai salah satu kategori gangguan psikiatri dalam *International Classification of Diseases 11th Revision* (ICD-11). Berbagai kajian epidemiologis dan klinis membuktikan bahwa fenomena ketergantungan game online berbanding lurus dengan peningkatan prevalensi stres emosional dan gangguan kecemasan umum (*Generalized Anxiety Disorder*) (Latubessy et al., 2024; Latubessy et al., 2025).
 
-Dalam protokol klinis baku, evaluasi tingkat keparahan kecemasan umum diukur menggunakan kuesioner terstandarisasi *Generalized Anxiety Disorder-7* (GAD-7) dengan rentang skor $0-21$ (Spitzer et al., 2006). Skor GAD-7 $\ge 10$ menetapkan ambang batas klinis (*clinical cut-off*) yang mengindikasikan bahwa responden mengalami risiko kecemasan tingkat sedang hingga berat (*moderate-to-severe anxiety*), sebuah kondisi yang memerlukan evaluasi atau intervensi medis profesional. Kendala utamanya adalah asesmen konvensional melalui kuesioner mandiri yang panjang membutuhkan kesadaran, waktu, dan kepatuhan aktif dari responden. Banyak pemain game cenderung enggan atau tidak menyadari bahwa kebiasaan bermain mereka mencerminkan eskapisme terhadap kecemasan yang mendasari, sehingga intervensi medis kerap terlambat dilakukan. Oleh karena itu, pengembangan instrumen penapisan dini (*early screening tool*) berbasis kecerdasan buatan (*Machine Learning*) yang memanfaatkan data kebiasaan bermain (*gaming patterns*) serta indikator psikologis ringkas menjadi kebutuhan mendesak.
+Dalam protokol klinis baku, evaluasi tingkat keparahan kecemasan umum diukur menggunakan kuesioner terstandarisasi *Generalized Anxiety Disorder-7* (GAD-7) dengan rentang skor 0–21 (Spitzer et al., 2006). Skor GAD-7 ≥ 10 menetapkan ambang batas klinis (*clinical cut-off*) yang mengindikasikan bahwa responden mengalami risiko kecemasan tingkat sedang hingga berat (*moderate-to-severe anxiety*), sebuah kondisi yang memerlukan evaluasi atau intervensi medis profesional. Kendala utamanya adalah asesmen konvensional melalui kuesioner mandiri yang panjang membutuhkan kesadaran, waktu, dan kepatuhan aktif dari responden. Banyak pemain game cenderung enggan atau tidak menyadari bahwa kebiasaan bermain mereka mencerminkan eskapisme terhadap kecemasan yang mendasari, sehingga intervensi medis kerap terlambat dilakukan. Oleh karena itu, pengembangan instrumen penapisan dini (*early screening tool*) berbasis kecerdasan buatan (*Machine Learning*) yang memanfaatkan data kebiasaan bermain (*gaming patterns*) serta indikator psikologis ringkas menjadi kebutuhan mendesak.
 
 Penelitian komparasi model klasifikasi pada domain kesehatan mental gamer sebelumnya telah dilakukan oleh Karthik & Ashokkumar (2023) yang membandingkan performa *Recurrent Neural Network* (RNN) dengan pohon keputusan *J48* pada data remaja gamer, di mana arsitektur neural terbukti lebih adaptif terhadap pola data yang kompleks. Selanjutnya, Latubessy et al. (2024, 2025) mengembangkan model *Fine-Tuned Attribute Weighted Naïve Bayes* (FTAWNB) pada dataset *Online Gaming Anxiety Data* di Kaggle dan melaporkan capaian akurasi tinggi. Namun, evaluasi kritis menunjukkan adanya risiko kebocoran label (*label leakage*) apabila butir pertanyaan GAD diikutsertakan sebagai fitur input prediksi, serta tingginya sensitivitas model Naïve Bayes terhadap nilai pencilan (*outliers*) pada jam bermain mingguan.
 
@@ -88,7 +88,7 @@ Ide proyek dirumuskan oleh mahasiswa secara mandiri dan selaras dengan Tujuan Pe
 | **Target SDG** | Target mana yang paling relevan? | **Target 3.4**: Pada tahun 2030, mengurangi sepertiga dari kematian dini akibat penyakit tidak menular melalui pencegahan dan pengobatan, serta meningkatkan kesehatan mental dan kesejahteraan. |
 | **Masalah Nyata** | Masalah konkret apa yang diangkat? Siapa yang terdampak? | Tingginya prevalensi kecemasan (*anxiety*) dan isolasi sosial pada komunitas pemain game online (*online gamers*) yang kerap terabaikan karena stigma sosial atau keengganan mengisi instrumen psikologis mandiri yang panjang. Dampak dirasakan langsung oleh remaja dan dewasa muda berupa penurunan kualitas hidup dan produktivitas. |
 | **Peran ML** | Mengapa ML/DL cocok? Apa keputusan atau proses yang dibantu? | ML dan Deep Learning mampu mengenali interaksi non-linear yang kompleks antara kebiasaan bermain (durasi, genre, gaya bermain), profil demografi, dan indikator psikologis pendukung secara cepat dan non-invasif. Model berfungsi sebagai *triage tool* (penapisan awal) otomatis untuk mendeteksi individu yang berada pada ambang risiko kecemasan sedang–berat. |
-| **Indikator Kontribusi** | Bagaimana hasil model berkontribusi pada target SDG? | Menyediakan sistem penapisan dini yang terukur dengan metrik objektif (Macro-F1 $\ge 0,65$, Recall $\ge 0,70$, ROC-AUC $\ge 0,78$) yang dapat diintegrasikan sebagai modul edukasi/peringatan dini (*self-monitoring*) pada platform gaming atau komunitas digital guna mendorong akses konsultasi psikologis lebih awal. |
+| **Indikator Kontribusi** | Bagaimana hasil model berkontribusi pada target SDG? | Menyediakan sistem penapisan dini yang terukur dengan metrik objektif (Macro-F1 ≥ 0,65, Recall ≥ 0,70, ROC-AUC ≥ 0,78) yang dapat diintegrasikan sebagai modul edukasi/peringatan dini (*self-monitoring*) pada platform gaming atau komunitas digital guna mendorong akses konsultasi psikologis lebih awal. |
 | **Pertimbangan Etika** | Risiko bias, privasi, atau dampak salah prediksi? | 1. **Bukan Alat Diagnosis Klinis**: Model berstatus murni sebagai penapis awal (*screening*); diagnosis medis resmi mutlak merupakan wewenang psikolog/psikiater berlisensi.<br>2. **Privasi & Kerahasiaan Data**: Menggunakan dataset terbuka yang telah teranonimkan penuh (bebas dari informasi pribadi/PII).<br>3. **Potensi Bias Sampel**: Dataset didominasi responden pria, penggemar *League of Legends*, platform PC, dan wilayah Barat; generalisasi untuk populasi lokal perlu dilakukan secara hati-hati.<br>4. **Integritas Metodologi**: Seluruh pertanyaan GAD (`GAD1`–`GAD7` dan total skor `GAD_T`) dihapus dari set fitur masukan untuk mencegah *data leakage*. |
 
 **Sumber Ide:**  
@@ -97,7 +97,7 @@ Ide proyek muncul dari keprihatinan atas krisis kesehatan mental di kalangan gen
 ### 2.3 Ringkasan Alur Lifecycle Proyek
 
 Proyek ini dilaksanakan mengikuti siklus iteratif **L-M-O-P** secara disiplin dan terstruktur:
-Pada tahap **Learning Problem [L]**, permasalahan dirumuskan sebagai tugas *supervised binary classification* untuk memprediksi risiko kecemasan sedang–berat (skor GAD-7 $\ge 10$) menggunakan $13.050$ data gamer online yang terbebas dari *label leakage* dan selaras dengan target SDG 3.4. Pada tahap **Model Design [M]**, dirancang tiga arsitektur dengan *hypothesis space* dan *inductive bias* yang kontras: **Logistic Regression** sebagai *baseline* linear parametrik, **Random Forest** sebagai *advanced machine learning* berbasis *ensemble* pohon keputusan non-linear, dan **ResNet (Tabular ResNet)** sebagai model *deep learning* yang mengintegrasikan *residual skip connections*. Pada tahap **Optimization [O]**, seluruh prosedur pra-pemrosesan (penanganan pencilan jam bermain $<84$ jam/minggu, *one-hot encoding*, imputasi median, dan *robust scaling*) diisolasi ke dalam *pipeline* validasi silang (*Stratified 5-Fold CV*), disertai penerapan pembobotan kelas (*class weighting*) untuk mengatasi ketimpangan kelas target ($\approx 17,5\%$ positif), serta optimasi *learning rate* dan *weight decay*. Pada tahap **Predict & Evaluate [P]**, performa akhir diuji pada *hold-out test set* (20%) terpisah menggunakan metrik Macro-F1, Recall kelas risiko tinggi, ROC-AUC, dan PR-AUC, di mana hasil evaluasi dianalisis untuk memberikan umpan balik perbaikan kembali pada tahap **[L]**, **[M]**, atau **[O]** bila terindikasi *generalization gap*.
+Pada tahap **Learning Problem [L]**, permasalahan dirumuskan sebagai tugas *supervised binary classification* untuk memprediksi risiko kecemasan sedang–berat (skor GAD-7 ≥ 10) menggunakan 13.050 data gamer online yang terbebas dari *label leakage* dan selaras dengan target SDG 3.4. Pada tahap **Model Design [M]**, dirancang tiga arsitektur dengan *hypothesis space* dan *inductive bias* yang kontras: **Logistic Regression** sebagai *baseline* linear parametrik, **Random Forest** sebagai *advanced machine learning* berbasis *ensemble* pohon keputusan non-linear, dan **ResNet (Tabular ResNet)** sebagai model *deep learning* yang mengintegrasikan *residual skip connections*. Pada tahap **Optimization [O]**, seluruh prosedur pra-pemrosesan (penanganan pencilan jam bermain < 84 jam/minggu, *one-hot encoding*, imputasi median, dan *robust scaling*) diisolasi ke dalam *pipeline* validasi silang (*Stratified 5-Fold CV*), disertai penerapan pembobotan kelas (*class weighting*) untuk mengatasi ketimpangan kelas target (≈ 17,5% positif), serta optimasi *learning rate* dan *weight decay*. Pada tahap **Predict & Evaluate [P]**, performa akhir diuji pada *hold-out test set* (20%) terpisah menggunakan metrik Macro-F1, Recall kelas risiko tinggi, ROC-AUC, dan PR-AUC, di mana hasil evaluasi dianalisis untuk memberikan umpan balik perbaikan kembali pada tahap **[L]**, **[M]**, atau **[O]** bila terindikasi *generalization gap*.
 
 ---
 
@@ -106,8 +106,8 @@ Pada tahap **Learning Problem [L]**, permasalahan dirumuskan sebagai tugas *supe
 ### 3.1 Problem Statements
 
 Berdasarkan latar belakang di atas, rumusan masalah dalam proyek ini adalah:
-1. **Pencegahan Kebocoran Label (*Label Leakage*)**: Bagaimana merumuskan tugas klasifikasi risiko kecemasan sedang–berat (skor GAD-7 $\ge 10$) pada pemain game online secara objektif tanpa melibatkan satu pun butir pertanyaan diagnosis GAD sebagai fitur masukan?
-2. **Penanganan Karakteristik Data Tabular Kompleks**: Bagaimana menangani ketimpangan kelas target (*class imbalance* dengan rasio $\approx 17,5\%$ kelas minoritas positif) serta keberadaan pencilan (*outliers*) pada fitur jam bermain agar model tidak mengalami bias terhadap kelas mayoritas?
+1. **Pencegahan Kebocoran Label (*Label Leakage*)**: Bagaimana merumuskan tugas klasifikasi risiko kecemasan sedang–berat (skor GAD-7 ≥ 10) pada pemain game online secara objektif tanpa melibatkan satu pun butir pertanyaan diagnosis GAD sebagai fitur masukan?
+2. **Penanganan Karakteristik Data Tabular Kompleks**: Bagaimana menangani ketimpangan kelas target (*class imbalance* dengan rasio ≈ 17,5% kelas minoritas positif) serta keberadaan pencilan (*outliers*) pada fitur jam bermain agar model tidak mengalami bias terhadap kelas mayoritas?
 3. **Komparasi Paradigma Tiga Model**: Seberapa besar peningkatan performa klasifikasi yang dapat dicapai saat beralih dari model linear sederhana (**Logistic Regression**), ke model ensemble non-linear berbasis pohon (**Random Forest**), hingga ke model *deep learning* dengan koneksi residual (**ResNet**)?
 4. **Interpretasi Determinan Risiko Kecemasan**: Fitur apa saja di antara pola kebiasaan bermain, profil demografi, dan skala psikologis eksternal (kepuasan hidup SWL dan fobia sosial SPIN) yang memberikan kontribusi paling signifikan (*feature importance*) terhadap prediksi risiko kecemasan?
 
@@ -119,14 +119,14 @@ Formulasi teknis permasalahan pembelajaran mesin disajikan pada Tabel 3.1:
 
 | Komponen | Pertanyaan Panduan | Formulasi Proyek Anda |
 |---|---|---|
-| **Target** | Apa yang diprediksi? Jenis tugas (klasifikasi biner/multikelas, regresi, forecasting, dll.)? | **Status Risiko Kecemasan Sedang–Berat (`risiko_tinggi`)**: Nilai biner $y \in \{0, 1\}$, di mana $y = 1$ jika total skor $\text{GAD-7} \ge 10$ (risiko kecemasan sedang hingga berat), dan $y = 0$ jika total skor $\text{GAD-7} < 10$ (tingkat kecemasan minimal hingga ringan).<br>**Jenis Tugas:** *Supervised Binary Classification*. |
-| **Objective** | Apa yang dioptimalkan/diminimalkan secara matematis? Metrik keberhasilan utama? | **Fungsi Objektif Matematis:** Meminimalkan fungsi rugi *Weighted Binary Cross-Entropy* (pada Logistic Regression dan ResNet) serta meminimalkan *Weighted Gini Impurity* (pada Random Forest) dengan penalti kesalahan lebih besar pada kelas minoritas positif.<br>$$\mathcal{L}_{WCE} = -\frac{1}{N} \sum_{i=1}^N \left[ w_1 y_i \log(\hat{y}_i) + w_0 (1 - y_i) \log(1 - \hat{y}_i) \right]$$<br>**Metrik Keberhasilan Utama:** Macro-F1 Score $\ge 0,65$, Recall Kelas Risiko Tinggi ($y=1$) $\ge 0,70$, dan ROC-AUC $\ge 0,78$ pada data uji (*test set*). |
-| **Data** | Sumber, ukuran, jenis, dan asumsi tentang data? | **Sumber:** Dataset sekunder publik *Online Gaming Anxiety Data* (Kaggle) oleh Divyansh22.<br>**Ukuran:** $13.464$ baris sampel $\times$ $55$ fitur awal, tersaring menjadi $13.050$ responden berstatus `accept == 'Accept'`.<br>**Jenis Data:** Tabular heterogen (fitur numerik kontinu, diskrit, dan kategorikal multikelas).<br>**Asumsi Data:** Sampel diasumsikan independen dan berdistribusi identik (*independent and identically distributed* / i.i.d.) di antara responden berkategori valid. Distribusi kelas target tidak seimbang ($\approx 17,5\%$ positif, $\approx 82,5\%$ negatif). Seluruh fitur diagnosis GAD dieliminasi guna menjamin integritas prediksi (*leakage-free*). Partisi data menggunakan *Stratified Train-Test Split* (80:20). |
+| **Target** | Apa yang diprediksi? Jenis tugas (klasifikasi biner/multikelas, regresi, forecasting, dll.)? | **Status Risiko Kecemasan Sedang–Berat (`risiko_tinggi`)**: Nilai biner `y ∈ {0, 1}`, di mana `y = 1` jika total skor GAD-7 ≥ 10 (risiko kecemasan sedang hingga berat), dan `y = 0` jika total skor GAD-7 < 10 (tingkat kecemasan minimal hingga ringan).<br>**Jenis Tugas:** *Supervised Binary Classification*. |
+| **Objective** | Apa yang dioptimalkan/diminimalkan secara matematis? Metrik keberhasilan utama? | **Fungsi Objektif Matematis:** Meminimalkan fungsi rugi *Weighted Binary Cross-Entropy* (pada Logistic Regression dan ResNet) serta meminimalkan *Weighted Gini Impurity* (pada Random Forest) dengan penalti kesalahan lebih besar pada kelas minoritas positif.<br>`L_WCE = -1/N × Σ [w₁·yᵢ·log(ŷᵢ) + w₀·(1 - yᵢ)·log(1 - ŷᵢ)]`<br>**Metrik Keberhasilan Utama:** Macro-F1 Score ≥ 0,65, Recall Kelas Risiko Tinggi (`y = 1`) ≥ 0,70, dan ROC-AUC ≥ 0,78 pada data uji (*test set*). |
+| **Data** | Sumber, ukuran, jenis, dan asumsi tentang data? | **Sumber:** Dataset sekunder publik *Online Gaming Anxiety Data* (Kaggle) oleh Divyansh22.<br>**Ukuran:** 13.464 baris sampel × 55 fitur awal, tersaring menjadi 13.050 responden berstatus `accept == 'Accept'`.<br>**Jenis Data:** Tabular heterogen (fitur numerik kontinu, diskrit, dan kategorikal multikelas).<br>**Asumsi Data:** Sampel diasumsikan independen dan berdistribusi identik (*independent and identically distributed* / i.i.d.) di antara responden berkategori valid. Distribusi kelas target tidak seimbang (≈ 17,5% positif, ≈ 82,5% negatif). Seluruh fitur diagnosis GAD dieliminasi guna menjamin integritas prediksi (*leakage-free*). Partisi data menggunakan *Stratified Train-Test Split* (80:20). |
 
 ### 3.3 Goals
 
 Tujuan spesifik dan terukur dari proyek ini adalah:
-1. **Membangun Model Klasifikasi Berkinerja Tinggi**: Mengembangkan sistem klasifikasi biner yang mampu mendeteksi risiko kecemasan sedang–berat dengan capaian metrik pengujian pada *hold-out test set* berupa **Macro-F1 $\ge 0,65$**, **Recall kelas risiko tinggi $\ge 0,70$**, dan **ROC-AUC $\ge 0,78$**.
+1. **Membangun Model Klasifikasi Berkinerja Tinggi**: Mengembangkan sistem klasifikasi biner yang mampu mendeteksi risiko kecemasan sedang–berat dengan capaian metrik pengujian pada *hold-out test set* berupa **Macro-F1 ≥ 0,65**, **Recall kelas risiko tinggi ≥ 0,70**, dan **ROC-AUC ≥ 0,78**.
 2. **Mengevaluasi Komparasi Tiga Paradigma Pemodelan**: Mengukur dan membandingkan secara ilmiah performa tiga pendekatan model:
    - **Model 1 (Baseline)**: Logistic Regression dengan pembobotan kelas.
    - **Model 2 (Advanced ML)**: Random Forest Classifier dengan *hyperparameter tuning*.
@@ -166,7 +166,11 @@ Untuk menjawab permasalahan di atas, proyek ini mengimplementasikan tiga model p
 
 * **Deskripsi Model:**  
   Logistic Regression adalah algoritma pembelajaran statistik terawasi parametrik yang memodelkan probabilitas kemunculan kelas target biner menggunakan fungsi logistik (sigmoid):
-  $$P(y=1|\mathbf{x}) = \sigma(\mathbf{w}^T \mathbf{x} + b) = \frac{1}{1 + e^{-(\mathbf{w}^T \mathbf{x} + b)}}$$
+  
+```text
+P(y = 1 | x) = σ(wᵀx + b) = 1 / (1 + e^(-(wᵀx + b)))
+```
+
 * **Alasan Pemilihan:**  
   Dipilih sebagai *baseline* pembanding standar karena kesederhanaannya, efisiensi komputasi yang tinggi, dan transparansi koefisien bobot (*log-odds*) yang memudahkan analisis arah hubungan antara fitur dan risiko kecemasan. Model ini menetapkan batas bawah (*lower bound*) performa linear yang harus dilampaui oleh model yang lebih kompleks.
 
@@ -176,7 +180,7 @@ Untuk menjawab permasalahan di atas, proyek ini mengimplementasikan tiga model p
 
 * **Deskripsi Model:**  
   Random Forest (Breiman, 2001) adalah algoritma *ensemble learning* berbasis *bagging* (Bootstrap Aggregating) yang membangun kumpulan ratusan pohon keputusan (*decision trees*) secara simultan. Setiap pohon dilatih menggunakan subset sampel yang diambil secara acak dengan pengembalian (*bootstrap samples*), dan pada setiap *node* pemecahan (*split*), algoritma hanya mempertimbangkan subset acak dari fitur masukan (*feature subsampling*). Prediksi final diperoleh melalui agregasi suara terbanyak (*majority voting*):
-  $$\hat{y} = \text{mode} \left( \{ T_b(\mathbf{x}) \}_{b=1}^B \right)$$
+  `ŷ = mode( { T_b(x) }_{b=1..B} )`
 * **Alasan Pemilihan:**  
   1. Sangat unggul dan mapan dalam mengolah data tabular heterogen yang menggabungkan fitur numerik kontinu (`Hours`, `Age`, `SPIN_T`, `SWL_T`) dan variabel kategorikal nominal/ordinal.
   2. Memiliki ketahanan alami (*robustness*) terhadap pencilan (*outliers*) pada jam bermain mingguan dan tidak sensitif terhadap transformasi monotonik skala fitur.
@@ -192,8 +196,8 @@ Untuk menjawab permasalahan di atas, proyek ini mengimplementasikan tiga model p
   - [x] **Transfer Learning / ResNet Architecture for Tabular Data** *(Adaptasi Deep Residual Learning He et al., 2016 & Gorishniy et al., 2021)*
   - [x] Multilayer Perceptron (MLP) dengan Residual Skip Connections
 * **Deskripsi Model:**  
-  ResNet untuk data tabular (Tabular ResNet) mengadaptasi prinsip revolusioner *Deep Residual Learning* ke dalam jaringan saraf tiruan data tabular. Berbeda dengan jaringan *feedforward* sekuensial konvensional yang memaksa setiap lapisan mempelajari pemetaan langsung $\mathcal{H}(\mathbf{x})$, arsitektur ResNet menyusun blok residual di mana lapisan mempelajari fungsi pemetaan sisa (*residual mapping*) $\mathcal{F}(\mathbf{x}) = \mathcal{H}(\mathbf{x}) - \mathbf{x}$. Melalui sambungan lewati identitas (*identity shortcut / skip connection*), representasi blok didefinisikan sebagai:
-  $$\mathbf{x}_{l+1} = \text{Activation} \left( \mathbf{x}_l + \mathcal{F}(\mathbf{x}_l, \mathbf{W}_l) \right)$$
+  ResNet untuk data tabular (Tabular ResNet) mengadaptasi prinsip revolusioner *Deep Residual Learning* ke dalam jaringan saraf tiruan data tabular. Berbeda dengan jaringan *feedforward* sekuensial konvensional yang memaksa setiap lapisan mempelajari pemetaan langsung `H(x)`, arsitektur ResNet menyusun blok residual di mana lapisan mempelajari fungsi pemetaan sisa (*residual mapping*) `F(x) = H(x) - x`. Melalui sambungan lewati identitas (*identity shortcut / skip connection*), representasi blok didefinisikan sebagai:
+  `x_{l+1} = Activation( x_l + F(x_l, W_l) )`
 * **Alasan Pemilihan:**  
   1. Menguji temuan empiris mutakhir (seperti dalam studi *Revisiting Deep Learning Models for Tabular Data*, Gorishniy et al., NeurIPS 2021) yang membuktikan bahwa arsitektur berbasis ResNet merupakan salah satu arsitektur *deep learning* terbaik untuk data tabular yang mampu menyaingi model ensemble pohon.
   2. Menghilangkan kendala *vanishing gradient* dan degradasi performa pada jaringan neural yang dalam, sehingga memungkinkan eksplorasi representasi fitur laten yang lebih kaya.
@@ -376,7 +380,7 @@ Dengan demikian, keluaran Bab 5 adalah dua matriks fitur siap latih yang bersih,
 
 ## 6. MODELING  **[M + O]**
 
-> Bagian ini menjelaskan perancangan dan optimasi model machine learning mengikuti siklus **Model Design [M]** (sub-bagian .1–.3) dan **Optimization [O]** (sub-bagian .4–.6). Seluruh eksperimen pada bab ini dievaluasi secara ketat pada **validation set** ($2.596$ sampel), sementara data uji *hold-out* ($2.597$ sampel) tetap dikunci dan tidak disentuh hingga evaluasi akhir di Bab 7.
+> Bagian ini menjelaskan perancangan dan optimasi model machine learning mengikuti siklus **Model Design [M]** (sub-bagian .1–.3) dan **Optimization [O]** (sub-bagian .4–.6). Seluruh eksperimen pada bab ini dievaluasi secara ketat pada **validation set** (2.596 sampel), sementara data uji *hold-out* (2.597 sampel) tetap dikunci dan tidak disentuh hingga evaluasi akhir di Bab 7.
 
 ---
 
@@ -386,25 +390,29 @@ Dengan demikian, keluaran Bab 5 adalah dua matriks fitur siap latih yang bersih,
 
 **Nama Model:** Logistic Regression (`class_weight='balanced'`)  
 **Teori Singkat:**  
-Logistic Regression adalah algoritma pembelajaran statistik terawasi (*supervised*) parametrik yang memodelkan probabilitas kemunculan kelas target biner menggunakan fungsi logistik (sigmoid). Model menghitung kombinasi linear terbobot dari vektor fitur masukan $\mathbf{x}$ dan memetakannya ke dalam interval probabilitas kontinu $[0, 1]$:
-$$P(y=1|\mathbf{x}) = \sigma(\mathbf{w}^T \mathbf{x} + b) = \frac{1}{1 + e^{-(\mathbf{w}^T \mathbf{x} + b)}}$$
-Keputusan klasifikasi default menggunakan ambang batas probabilitas $0,50$, di mana sampel diprediksi berisiko tinggi ($y=1$) jika $P(y=1|\mathbf{x}) \ge 0,50$.
+Logistic Regression adalah algoritma pembelajaran statistik terawasi (*supervised*) parametrik yang memodelkan probabilitas kemunculan kelas target biner menggunakan fungsi logistik (sigmoid). Model menghitung kombinasi linear terbobot dari vektor fitur masukan `x` dan memetakannya ke dalam interval probabilitas kontinu `[0, 1]`:
+
+```text
+P(y = 1 | x) = σ(wᵀx + b) = 1 / (1 + e^(-(wᵀx + b)))
+```
+
+Keputusan klasifikasi default menggunakan ambang batas probabilitas 0,50, di mana sampel diprediksi berisiko tinggi (`y = 1`) jika `P(y = 1 | x) >= 0,50`.
 
 **Alasan Pemilihan:**  
 1. **Tolok Ukur Standar (*Baseline Standard*):** Berfungsi sebagai fondasi pembanding linear paling sederhana, efisien secara komputasi, dan transparan untuk menilai apakah model non-linear yang lebih kompleks benar-benar memberikan nilai tambah performa.
-2. **Karakteristik Data:** Target bersifat biner (`risiko_tinggi` skor GAD-7 $\ge 10$) dengan dimensi fitur pasca-encoding yang ringkas ($36$ dimensi), sehingga model linear dapat berkonvergensi secara cepat dan stabil.
-3. **Interpretabilitas Koefisien (*Log-Odds*):** Arah dan besaran bobot koefisien ($\mathbf{w}$) dapat diinterpretasikan secara langsung untuk memverifikasi arah pengaruh masing-masing fitur psikologis dan kebiasaan bermain terhadap risiko kecemasan.
+2. **Karakteristik Data:** Target bersifat biner (`risiko_tinggi` skor GAD-7 ≥ 10) dengan dimensi fitur pasca-encoding yang ringkas (36 dimensi), sehingga model linear dapat berkonvergensi secara cepat dan stabil.
+3. **Interpretabilitas Koefisien (*Log-Odds*):** Arah dan besaran bobot koefisien (`w`) dapat diinterpretasikan secara langsung untuk memverifikasi arah pengaruh masing-masing fitur psikologis dan kebiasaan bermain terhadap risiko kecemasan.
 4. **Probabilitas Terkalibrasi:** Probabilitas kontinu yang dihasilkan dapat langsung dievaluasi menggunakan metrik pemeringkatan *ROC-AUC* dan *PR-AUC*.
 
 #### 6.1.2 Hypothesis Space & Inductive Bias  **[M]**
 
 - **Model family / arsitektur:** Generalized Linear Model (GLM) / Model Klasifikasi Linear Parametrik.
-- **Hypothesis space:** Himpunan seluruh bidang pemisah linear (*decision hyperplanes*) berdimensi-$d$ dalam ruang fitur masukan hasil transformasi:
-  $$\mathcal{H}_{LR} = \left\{ f(\mathbf{x}) = \sigma(\mathbf{w}^T \mathbf{x} + b) \;\middle|\; \mathbf{w} \in \mathbb{R}^d, \; b \in \mathbb{R} \right\}$$
+- **Hypothesis space:** Himpunan seluruh bidang pemisah linear (*decision hyperplanes*) berdimensi-d dalam ruang fitur masukan hasil transformasi:
+  `H_LR = { f(x) = σ(wᵀx + b) | w ∈ ℝᵈ, b ∈ ℝ }`
 - **Inductive bias / asumsi:**
-  1. *Linearitas Log-Odds:* Mengasumsikan log-odds probabilitas kelas target merupakan fungsi linear aditif dari fitur-fitur masukan: $\ln\left(\frac{P}{1-P}\right) = \mathbf{w}^T \mathbf{x} + b$.
+  1. *Linearitas Log-Odds:* Mengasumsikan log-odds probabilitas kelas target merupakan fungsi linear aditif dari fitur-fitur masukan: `ln(P / (1 - P)) = wᵀx + b`.
   2. *Independensi Efek Fitur:* Setiap fitur diasumsikan memberikan kontribusi independen secara aditif terhadap log-odds tanpa adanya interaksi multiplikatif otomatis (kecuali direkayasa manual seperti `SPIN_SWL_Ratio`).
-  3. *Regularisasi L2 (Ridge Penalty):* Mengasumsikan bahwa vektor bobot $\mathbf{w}$ berdistribusi mendekati nol (Gaussian prior), guna menahan koefisien agar tidak bernilai ekstrem akibat multikolinearitas.
+  3. *Regularisasi L2 (Ridge Penalty):* Mengasumsikan bahwa vektor bobot `w` berdistribusi mendekati nol (Gaussian prior), guna menahan koefisien agar tidak bernilai ekstrem akibat multikolinearitas.
 - **Implikasi terhadap dataset Anda:**  
   Asumsi linearitas aditif sangat cocok sebagai pendekatan awal karena korelasi fitur psikologis utama (`SPIN_T` positif, `SWL_T` negatif) terbukti bersifat monoton. Namun, model ini memiliki keterbatasan teoritis: pola batas kritis non-linear (misalnya pengaruh jam bermain tinggi yang hanya memicu kecemasan jika disertai fobia sosial ekstrem) tidak dapat ditangkap secara otomatis oleh model ini tanpa rekayasa fitur interaksi eksplisit.
 
@@ -438,8 +446,12 @@ val_proba_baseline = baseline_pipeline.predict_proba(X_val)[:, 1]
 #### 6.1.4 Optimization: Objective, Hyperparameter & Regularisasi  **[O]**
 
 **Objective/loss yang dioptimalkan:**  
-Meminimalkan fungsi rugi *Weighted Binary Cross-Entropy* (Log-Loss) dengan penalti regularisasi $L_2$ (*Ridge regularization*) untuk mengompensasi ketimpangan kelas target:
-$$\mathcal{L}_{LR}(\mathbf{w}, b) = -\frac{1}{N} \sum_{i=1}^N \left[ w_1 y_i \ln(\hat{y}_i) + w_0 (1 - y_i) \ln(1 - \hat{y}_i) \right] + \frac{1}{2C} \|\mathbf{w}\|_2^2$$
+Meminimalkan fungsi rugi *Weighted Binary Cross-Entropy* (Log-Loss) dengan penalti regularisasi L2 (*Ridge regularization*) untuk mengompensasi ketimpangan kelas target:
+
+```text
+L_LR(w, b) = -1/N × Σ [w₁·yᵢ·ln(ŷᵢ) + w₀·(1 - yᵢ)·ln(1 - ŷᵢ)] + (1 / 2C) × ||w||₂²
+```
+
 
 **Parameter yang digunakan:**
 ```
@@ -453,17 +465,17 @@ $$\mathcal{L}_{LR}(\mathbf{w}, b) = -\frac{1}{N} \sum_{i=1}^N \left[ w_1 y_i \ln
 
 #### 6.1.5 Hasil Awal pada Validation Set  **[O → P]**
 
-Evaluasi awal model baseline diuji pada **validation set** ($2.596$ sampel, dengan $451$ kasus positif risiko tinggi) yang diisolasi ketat dari data training:
+Evaluasi awal model baseline diuji pada **validation set** (2.596 sampel, dengan 451 kasus positif risiko tinggi) yang diisolasi ketat dari data training:
 
 | Metrik Evaluasi | Skor Validation | Interpretasi Klinis / Praktis |
 |---|---:|---|
-| **Accuracy** | $0,7211$ ($72,11\%$) | Ketepatan klasifikasi agregat secara keseluruhan. |
-| **Precision (Kelas Positif)** | $0,3475$ ($34,75\%$) | Dari seluruh responden yang diprediksi berisiko, $34,75\%$ terkonfirmasi positif. |
-| **Recall (Kelas Positif)** | **$0,6896$ ($68,96\%$)** | Berhasil mendeteksi **$311$ dari $451$** gamer yang benar-benar berisiko tinggi. |
-| **F1-Score (Kelas Positif)** | $0,4621$ | Rata-rata harmonik antara presisi dan recall kelas positif. |
-| **Macro-F1** | $0,6369$ | Keseimbangan performa tanpa didominasi oleh kelas mayoritas. |
-| **ROC-AUC** | **$0,7825$** | Kemampuan diskriminasi pemeringkatan probabilitas sangat baik ($>0,75$). |
-| **PR-AUC** | **$0,4889$** | Jauh melampaui garis dasar prevalensi positif alamiah ($17,37\%$). |
+| **Accuracy** | 0,7211 (72,11%) | Ketepatan klasifikasi agregat secara keseluruhan. |
+| **Precision (Kelas Positif)** | 0,3475 (34,75%) | Dari seluruh responden yang diprediksi berisiko, 34,75% terkonfirmasi positif. |
+| **Recall (Kelas Positif)** | **0,6896 (68,96%)** | Berhasil mendeteksi **311 dari 451** gamer yang benar-benar berisiko tinggi. |
+| **F1-Score (Kelas Positif)** | 0,4621 | Rata-rata harmonik antara presisi dan recall kelas positif. |
+| **Macro-F1** | 0,6369 | Keseimbangan performa tanpa didominasi oleh kelas mayoritas. |
+| **ROC-AUC** | **0,7825** | Kemampuan diskriminasi pemeringkatan probabilitas sangat baik (> 0,75). |
+| **PR-AUC** | **0,4889** | Jauh melampaui garis dasar prevalensi positif alamiah (17,37%). |
 
 **Confusion Matrix pada Validation Set:**
 ```
@@ -473,7 +485,7 @@ Aktual Positif (1)        140 (FN)              311 (TP)
 ```
 
 **Analisis Hasil Awal Baseline:**  
-Penerapan `class_weight='balanced'` pada Logistic Regression menghasilkan trade-off yang selaras dengan tujuan penapisan awal (*screening*): model memprioritaskan sensitivitas dengan menangkap hampir $69\%$ penderita kecemasan sedang–berat (Recall $0,690$). Sebagai konsekuensi, timbul $584$ alarm palsu (*False Positive*). Dalam domain kesehatan mental, kehilangan responden berisiko (*False Negative*) membawa dampak klinis yang jauh lebih fatal dibanding melakukan pemeriksaan skrining konfirmasi lanjutan (*False Positive*). Capaian ROC-AUC sebesar $0,7825$ menetapkan standar *baseline* yang solid dan menantang bagi model advanced.
+Penerapan `class_weight='balanced'` pada Logistic Regression menghasilkan trade-off yang selaras dengan tujuan penapisan awal (*screening*): model memprioritaskan sensitivitas dengan menangkap hampir 69% penderita kecemasan sedang–berat (Recall 0,690). Sebagai konsekuensi, timbul 584 alarm palsu (*False Positive*). Dalam domain kesehatan mental, kehilangan responden berisiko (*False Negative*) membawa dampak klinis yang jauh lebih fatal dibanding melakukan pemeriksaan skrining konfirmasi lanjutan (*False Positive*). Capaian ROC-AUC sebesar 0,7825 menetapkan standar *baseline* yang solid dan menantang bagi model advanced.
 
 ---
 
@@ -483,8 +495,12 @@ Penerapan `class_weight='balanced'` pada Logistic Regression menghasilkan trade-
 
 **Nama Model:** Random Forest Classifier (`class_weight='balanced_subsample'`)  
 **Teori Singkat:**  
-Random Forest (Breiman, 2001) adalah algoritma *ensemble learning* berbasis *bagging* (Bootstrap Aggregating) yang mengombinasikan ratusan pohon keputusan (*decision trees*) yang saling didekorelasikan. Setiap pohon dibangun secara independen menggunakan subset sampel acak dengan pengembalian (*bootstrap sample*). Pada setiap titik pemecahan (*split node*), algoritma hanya mengevaluasi subset acak dari fitur masukan ($\sqrt{d}$ fitur). Prediksi akhir ditentukan melalui agregasi rata-rata probabilitas atau pemungutan suara terbanyak (*majority voting*):
-$$\hat{y} = \operatorname{argmax}_{c \in \{0, 1\}} \left( \frac{1}{B} \sum_{b=1}^B P_b(y=c|\mathbf{x}) \right)$$
+Random Forest (Breiman, 2001) adalah algoritma *ensemble learning* berbasis *bagging* (Bootstrap Aggregating) yang mengombinasikan ratusan pohon keputusan (*decision trees*) yang saling didekorelasikan. Setiap pohon dibangun secara independen menggunakan subset sampel acak dengan pengembalian (*bootstrap sample*). Pada setiap titik pemecahan (*split node*), algoritma hanya mengevaluasi subset acak dari fitur masukan (`√d` fitur). Prediksi akhir ditentukan melalui agregasi rata-rata probabilitas atau pemungutan suara terbanyak (*majority voting*):
+
+```text
+ŷ = argmax_{c ∈ {0, 1}} ( 1/B × Σ_{b=1..B} P_b(y = c | x) )
+```
+
 
 **Alasan Pemilihan:**  
 1. **Penanganan Hubungan Non-Linear & Interaksi Otomatis:** Mampu memodelkan hubungan non-linear kompleks serta interaksi multivariat antara durasi bermain, alasan bermain, dan fobia sosial tanpa memerlukan spesifikasi interaksi matematis manual.
@@ -506,14 +522,14 @@ $$\hat{y} = \operatorname{argmax}_{c \in \{0, 1\}} \left( \frac{1}{B} \sum_{b=1}
 
 - **Model family / arsitektur:** Non-parametric Decision Tree Ensemble / Bagged Tree Classifier.
 - **Hypothesis space:** Ruang fungsi konstan sepotong-sepotong (*piecewise-constant functions*) yang dibentuk oleh partisi ruang fitur masukan menjadi hiper-persegi panjang (*hyperrectangles*) melalui pemisahan ortogonal sumbu:
-  $$\mathcal{H}_{RF} = \left\{ f(\mathbf{x}) = \frac{1}{B} \sum_{b=1}^B T_b(\mathbf{x}; \Theta_b) \right\}$$
-  di mana setiap pohon $T_b$ memetakan ruang fitur ke probabilitas kelas melalui partisi daun (*leaves*).
+  `H_RF = { f(x) = 1/B × Σ_{b=1..B} T_b(x; Θ_b) }`
+  di mana setiap pohon T_b memetakan ruang fitur ke probabilitas kelas melalui partisi daun (*leaves*).
 - **Inductive bias / asumsi:**
-  1. *Struktur Partisi Ambang Berulang:* Mengasumsikan ruang data dapat dipisahkan secara efektif oleh serangkaian aturan ambang batas biner sejajar sumbu ($x_j \le \theta$).
+  1. *Struktur Partisi Ambang Berulang:* Mengasumsikan ruang data dapat dipisahkan secara efektif oleh serangkaian aturan ambang batas biner sejajar sumbu (`x_j <= θ`).
   2. *Dekorelasi Menekan Variansi:* Mengasumsikan bahwa kesalahan dari pohon-pohon individual bersifat independen atau berkorelasi rendah, sehingga rata-rata dari ratusan pohon akan mereduksi komponen variansi dari *generalization error* tanpa meningkatkan *bias*.
   3. *Lokalisasi Sampel:* Responden yang jatuh pada partisi daun yang sama memiliki probabilitas kecemasan yang identik.
 - **Perbandingan dengan baseline:**  
-  Model baseline (Logistic Regression) hanya mampu membentuk satu bidang datar pemisah linear di ruang $36$ dimensi. Sebaliknya, Random Forest dapat membentuk batas keputusan non-linear yang sangat fleksibel (misalnya: gamer dengan `Hours > 40` HANYA diklasifikasikan berisiko tinggi JIKA `SWL_T < 15` dan `SPIN_T > 25`). Pola interaksi bersyarat semacam ini tidak dapat dipelajari oleh model linear tanpa rekayasa fitur polinomial manual.
+  Model baseline (Logistic Regression) hanya mampu membentuk satu bidang datar pemisah linear di ruang 36 dimensi. Sebaliknya, Random Forest dapat membentuk batas keputusan non-linear yang sangat fleksibel (misalnya: gamer dengan `Hours > 40` HANYA diklasifikasikan berisiko tinggi JIKA `SWL_T < 15` dan `SPIN_T > 25`). Pola interaksi bersyarat semacam ini tidak dapat dipelajari oleh model linear tanpa rekayasa fitur polinomial manual.
 
 #### 6.2.3 Implementasi (Ringkas)  **[M]**
 
@@ -583,33 +599,33 @@ val_proba_advanced = advanced_pipeline.predict_proba(X_val)[:, 1]
 
 | Metrik Evaluasi | Sebelum Tuning | Sesudah Tuning | Perubahan |
 |---|---:|---:|---:|
-| **Accuracy** | $0,8351$ | $0,8209$ | $-0,0143$ |
-| **Precision positif** | $0,5385$ | $0,4827$ | $-0,0558$ |
-| **Recall positif** | $0,3570$ | **$0,4324$** | **$+0,0754$** |
-| **F1 positif** | $0,4293$ | **$0,4561$** | **$+0,0268$** |
-| **Macro-F1** | $0,6665$ | **$0,6745$** | **$+0,0080$** |
-| **ROC-AUC** | $0,7747$ | **$0,7764$** | **$+0,0018$** |
-| **PR-AUC** | $0,4664$ | $0,4575$ | $-0,0089$ |
+| **Accuracy** | 0,8351 | 0,8209 | -0,0143 |
+| **Precision positif** | 0,5385 | 0,4827 | -0,0558 |
+| **Recall positif** | 0,3570 | **0,4324** | **+0,0754** |
+| **F1 positif** | 0,4293 | **0,4561** | **+0,0268** |
+| **Macro-F1** | 0,6665 | **0,6745** | **+0,0080** |
+| **ROC-AUC** | 0,7747 | **0,7764** | **+0,0018** |
+| **PR-AUC** | 0,4664 | 0,4575 | -0,0089 |
 
 #### 6.2.5 Kontrol Overfitting  **[O]**
 
 Untuk membatasi kompleksitas ensemble pohon agar tidak sekadar menghafal sampel data latih, diterapkan kontrol berikut:
 1. **Pembatasan Kedalaman Pohon (`max_depth=25`) & Minimum Sampel Split (`min_samples_split=11`):** Mencegah pohon membelah cabang hingga sangat dalam pada node dengan jumlah sampel yang terlalu sedikit.
-2. **Subsampling Fitur Acak (`max_features='sqrt'`):** Setiap percabangan hanya mengevaluasi $\sqrt{36} = 6$ fitur acak, sehingga menurunkan korelasi antarpohon dan menekan variansi.
+2. **Subsampling Fitur Acak (`max_features='sqrt'`):** Setiap percabangan hanya mengevaluasi `√36 = 6` fitur acak, sehingga menurunkan korelasi antarpohon dan menekan variansi.
 3. **Bagging 700 Pohon (`n_estimators=700`) & `class_weight='balanced_subsample'`:** Merata-ratakan prediksi ratusan pohon bootstrap yang diseimbangkan bobotnya untuk menjaga stabilitas keputusan.
-4. **Diagnosis Gap Train–CV:** Pada kandidat terbaik (`min_samples_leaf=1`), *Train-CV Macro-F1 gap* masih tercatat sebesar **`0,2506`** (`mean_train_score = 0,9257` vs `mean_test_score = 0,6751`, dengan `std_test_score = 0,0088`). Hal ini menunjukkan masih adanya *overfitting* moderat terhadap data latih (kandidat dengan `min_samples_leaf` lebih besar dan `max_depth` lebih dangkal memiliki gap lebih kecil $\approx 0,10$, dengan CV Macro-F1 $\approx 0,6725$). Catatan ini menjadi acuan kontrol regularisasi lebih ketat atau *threshold tuning* pada tahap evaluasi.
+4. **Diagnosis Gap Train–CV:** Pada kandidat terbaik (`min_samples_leaf=1`), *Train-CV Macro-F1 gap* masih tercatat sebesar **`0,2506`** (`mean_train_score = 0,9257` vs `mean_test_score = 0,6751`, dengan `std_test_score = 0,0088`). Hal ini menunjukkan masih adanya *overfitting* moderat terhadap data latih (kandidat dengan `min_samples_leaf` lebih besar dan `max_depth` lebih dangkal memiliki gap lebih kecil ≈ 0,10, dengan CV Macro-F1 ≈ 0,6725). Catatan ini menjadi acuan kontrol regularisasi lebih ketat atau *threshold tuning* pada tahap evaluasi.
 
 #### 6.2.6 Hasil Model  **[O → P]**
 
-Hasil evaluasi **Random Forest (Tuned)** pada **validation set** ($2.596$ sampel) dibandingkan dengan **Logistic Regression (Tuned)** dari `04_tuning_baseline_ml.ipynb` (semua pada split validation yang identik):
+Hasil evaluasi **Random Forest (Tuned)** pada **validation set** (2.596 sampel) dibandingkan dengan **Logistic Regression (Tuned)** dari `04_tuning_baseline_ml.ipynb` (semua pada split validation yang identik):
 
 | Model (Sesudah Tuning) | Accuracy | Precision Positif | Recall Positif | F1 Positif | Macro-F1 | ROC-AUC | PR-AUC |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **Logistic Regression (Baseline, `C=0.01`)** | $0,7396$ | $0,3636$ | **$0,6652$** | **$0,4702$** | $0,6488$ | **$0,7812$** | **$0,4884$** |
-| **Random Forest (Advanced, Tuned)** | **$0,8209$** | **$0,4827$** | $0,4324$ | $0,4561$ | **$0,6745$** | $0,7764$ | $0,4575$ |
+| **Logistic Regression (Baseline, `C=0.01`)** | 0,7396 | 0,3636 | **0,6652** | **0,4702** | 0,6488 | **0,7812** | **0,4884** |
+| **Random Forest (Advanced, Tuned)** | **0,8209** | **0,4827** | 0,4324 | 0,4561 | **0,6745** | 0,7764 | 0,4575 |
 
 **Ringkasan Temuan pada Validation Set:**  
-Setelah tuning, Random Forest mengalami peningkatan **Recall positif sebesar $+7,54\%$** (dari $0,3570$ menjadi $0,4324$), **F1 positif ($+0,0268$)**, dan **Macro-F1 ($+0,0080$ hingga mencapai $0,6745$)** dibandingkan sebelum tuning. Meski demikian, tetap terlihat *trade-off* yang konsisten: Random Forest unggul pada **Macro-F1 ($0,6745$)**, **Accuracy ($82,09\%$)**, dan **Precision ($48,27\%$)**, sedangkan Logistic Regression tetap jauh lebih sensitif menangkap kasus risiko tinggi (**Recall $66,52\%$**, **ROC-AUC $0,7812$**, dan **PR-AUC $0,4884$**). Hold-out test set tetap belum disentuh pada tahap ini.
+Setelah tuning, Random Forest mengalami peningkatan **Recall positif sebesar +7,54%** (dari 0,3570 menjadi 0,4324), **F1 positif (+0,0268)**, dan **Macro-F1 (+0,0080 hingga mencapai 0,6745)** dibandingkan sebelum tuning. Meski demikian, tetap terlihat *trade-off* yang konsisten: Random Forest unggul pada **Macro-F1 (0,6745)**, **Accuracy (82,09%)**, dan **Precision (48,27%)**, sedangkan Logistic Regression tetap jauh lebih sensitif menangkap kasus risiko tinggi (**Recall 66,52%**, **ROC-AUC 0,7812**, dan **PR-AUC 0,4884**). Hold-out test set tetap belum disentuh pada tahap ini.
 
 ---
 
@@ -629,12 +645,12 @@ Setelah tuning, Random Forest mengalami peningkatan **Recall positif sebesar $+7
 - [ ] Neural Collaborative Filtering - untuk recommender
 
 **Alasan Pemilihan:**  
-Dataset penelitian berbentuk **data tabular heterogen** (gabungan numerik kontinu dan kategorikal hasil *one-hot encoding* menjadi $36$ fitur), bukan data citra spasial maupun urutan deret waktu. Oleh karena itu, dipilih arsitektur **Tabular ResNet** (MLP dengan dua blok *residual skip connections*, Gorishniy et al., 2021; He et al., 2016). Sambungan lewati identitas (*skip connection*) menjaga aliran gradien dan mempertahankan informasi fitur awal tetap mengalir mulus ketika jaringan bertambah dalam, sekaligus berperan sebagai pembanding *deep learning* yang adil terhadap model *ensemble* berbasis pohon (Random Forest).
+Dataset penelitian berbentuk **data tabular heterogen** (gabungan numerik kontinu dan kategorikal hasil *one-hot encoding* menjadi 36 fitur), bukan data citra spasial maupun urutan deret waktu. Oleh karena itu, dipilih arsitektur **Tabular ResNet** (MLP dengan dua blok *residual skip connections*, Gorishniy et al., 2021; He et al., 2016). Sambungan lewati identitas (*skip connection*) menjaga aliran gradien dan mempertahankan informasi fitur awal tetap mengalir mulus ketika jaringan bertambah dalam, sekaligus berperan sebagai pembanding *deep learning* yang adil terhadap model *ensemble* berbasis pohon (Random Forest).
 
 #### 6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias  **[M]**
 
-- **Inductive bias arsitektur:** Mengasumsikan representasi fitur *dense* dan komposisi fungsi non-linear bertingkat dengan koreksi aditif terhadap identitas ($\mathbf{x} + \mathcal{F}(\mathbf{x})$) dapat mempelajari interaksi antarvariabel psikologis dan kebiasaan bermain secara stabil; model tidak memaksakan asumsi lokalitas spasial (seperti CNN) maupun ketergantungan sekuensial waktu (seperti LSTM/RNN).
-- **Hypothesis space:** Jaringan `TabularResNet` memiliki kapasitas total **`72.193` parameter** yang seluruhnya dapat dilatih (*trainable*), tersusun atas 1 lapisan proyeksi awal (*stem*), 2 *ResidualBlock* (masing-masing 2 *hidden layer* Linear berlebar $128$ unit), dan 1 lapisan keluaran (*classification head*) berupa 1 logit biner.
+- **Inductive bias arsitektur:** Mengasumsikan representasi fitur *dense* dan komposisi fungsi non-linear bertingkat dengan koreksi aditif terhadap identitas (`x + F(x)`) dapat mempelajari interaksi antarvariabel psikologis dan kebiasaan bermain secara stabil; model tidak memaksakan asumsi lokalitas spasial (seperti CNN) maupun ketergantungan sekuensial waktu (seperti LSTM/RNN).
+- **Hypothesis space:** Jaringan `TabularResNet` memiliki kapasitas total **`72.193` parameter** yang seluruhnya dapat dilatih (*trainable*), tersusun atas 1 lapisan proyeksi awal (*stem*), 2 *ResidualBlock* (masing-masing 2 *hidden layer* Linear berlebar 128 unit), dan 1 lapisan keluaran (*classification head*) berupa 1 logit biner.
 
 **Deskripsi Layer (`TabularResNet` di `04_deep_learning_design.ipynb`):**
 ```
@@ -661,7 +677,7 @@ Trainable parameters : 72,193
 - **Imputasi & Normalisasi Numerik:** `SimpleImputer(strategy='median')` diikuti `RobustScaler()` yang di-fit **hanya pada `X_train`**, agar skala fitur stabil untuk optimasi gradien dan bebas pengaruh nilai ekstrem.
 - **Encoding Kategorikal:** `SimpleImputer(strategy='most_frequent')` diikuti `OneHotEncoder(handle_unknown='ignore', sparse_output=False)` pada 7 fitur kategorikal.
 - **Konversi Tensor & Validasi NaN:** Hasil matriks ditransformasikan menjadi `np.float32` lalu ke tensor PyTorch `torch.float32` dengan verifikasi `0` nilai `NaN`.
-- **DataLoader:** Menggunakan `TensorDataset` dan `DataLoader(..., batch_size=256, shuffle=True, drop_last=True)` agar statistik `BatchNorm1d` tidak error pada batch terakhir yang berukuran $1$.
+- **DataLoader:** Menggunakan `TensorDataset` dan `DataLoader(..., batch_size=256, shuffle=True, drop_last=True)` agar statistik `BatchNorm1d` tidak error pada batch terakhir yang berukuran 1.
 - **Augmentasi:** Tidak diterapkan karena dataset merupakan data survei psikometrik tabular terstruktur (bukan citra/audio).
 
 #### 6.3.4 Optimization: Konfigurasi Training  **[O]**
@@ -688,7 +704,7 @@ Trainable parameters : 72,193
 
 | Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val Metric |
 |---|---|---|---|---|---|
-| **Exp-1 (Sanity Check Awal)** | `1e-3` | `256` | `Dropout(0.25) + BatchNorm1d + Weight Decay(1e-4)` | `0,9497` (Ep 1) $\to$ `1,0817` (Ep 12) | `Macro-F1: 0,6181` \| `Recall: 0,6563` \| `ROC-AUC: 0,7478` |
+| **Exp-1 (Sanity Check Awal)** | `1e-3` | `256` | `Dropout(0.25) + BatchNorm1d + Weight Decay(1e-4)` | `0,9497` (Ep 1) → `1,0817` (Ep 12) | `Macro-F1: 0,6181` \| `Recall: 0,6563` \| `ROC-AUC: 0,7478` |
 | **Exp-2 (Optimasi Lanjutan - *Planned*)** | *Tuning LR + Scheduler* | *Eksplorasi 64/128* | *+ EarlyStopping* | *TBD (Checkpoint berikutnya)* | *TBD (Checkpoint berikutnya)* |
 
 #### 6.3.5 Implementasi (Ringkas) & Hasil Training Awal (Sanity Check)  **[M + O]**
@@ -734,7 +750,7 @@ Training awal berjalan lancar tanpa error dengan tren *loss* berikut:
 - **Epoch 12/12:** `train_loss = 0,7514` | `val_loss = 1,0817`
 - **Metrik Awal pada Validation Set (Epoch 12, threshold 0,50):** `Macro-F1 = 0,6181`, `Recall positif = 0,6563`, `ROC-AUC = 0,7478`, `PR-AUC = 0,4389`.
 
-**Diagnosis Awal:** *Train loss* turun konsisten dari `0,9709` ke `0,7514` (membuktikan *forward pass*, kalkulasi gradien, dan pembaruan bobot berfungsi dengan baik). Namun, *validation loss* cenderung naik setelah Epoch 1 (`0,9497` $\to$ `1,0817`), yang merupakan indikasi awal *overfitting* pada versi belum tertala ini. Oleh karena itu, tahap optimasi berikutnya akan menambahkan *Early Stopping*, penjadwalan *learning rate*, dan eksperimen regularisasi/ukuran batch sebelum membandingkan performa final di Bab 7.
+**Diagnosis Awal:** *Train loss* turun konsisten dari `0,9709` ke `0,7514` (membuktikan *forward pass*, kalkulasi gradien, dan pembaruan bobot berfungsi dengan baik). Namun, *validation loss* cenderung naik setelah Epoch 1 (`0,9497` → `1,0817`), yang merupakan indikasi awal *overfitting* pada versi belum tertala ini. Oleh karena itu, tahap optimasi berikutnya akan menambahkan *Early Stopping*, penjadwalan *learning rate*, dan eksperimen regularisasi/ukuran batch sebelum membandingkan performa final di Bab 7.
 
 ---
 
