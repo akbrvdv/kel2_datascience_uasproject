@@ -543,6 +543,201 @@ val_pred_advanced = advanced_pipeline.predict(X_val)
 val_proba_advanced = advanced_pipeline.predict_proba(X_val)[:, 1]
 ```
 
+#### 6.2.4 Optimization: Hyperparameter Tuning  **[O]**
+
+**Parameter yang digunakan:**
+- **Sebelum tuning (`03_model_design_advanced_m1.ipynb` / baseline RF di `04_tuning_advanced_ml.ipynb`):**
+```
+- n_estimators: 400
+- max_depth: None
+- min_samples_split: 2
+- min_samples_leaf: 2
+- max_features: 'sqrt'
+- class_weight: 'balanced_subsample'
+- random_state: 42
+```
+- **Sesudah tuning (`best_params_` dari `04_tuning_advanced_ml.ipynb`):**
+```
+- n_estimators: 700
+- max_depth: 25
+- min_samples_split: 11
+- min_samples_leaf: 1
+- max_features: 'sqrt'
+- class_weight: 'balanced_subsample'
+- random_state: 42
+```
+
+**Hyperparameter Tuning (`04_tuning_advanced_ml.ipynb`):**
+- **Metode:** `RandomizedSearchCV` (`n_iter=20`, `scoring='f1_macro'`, total `100` kali pelatihan *fit*).
+- **Search space:**
+  - `model__n_estimators`: `[300, 500, 700]`
+  - `model__max_depth`: `[None, 8, 12, 18, 25]`
+  - `model__min_samples_split`: `randint(2, 21)` (rentang integer 2–20)
+  - `model__min_samples_leaf`: `randint(1, 11)` (rentang integer 1–10)
+  - `model__max_features`: `['sqrt', 0.5, 0.75]`
+  - `model__class_weight`: `['balanced', 'balanced_subsample']`
+- **Skema validasi:** `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` pada `X_train` (`7.788` sampel), dengan `ColumnTransformer` dibungkus di dalam `Pipeline` agar bebas *data leakage*. Evaluasi perbandingan dilakukan pada validation set (`2.596` sampel); hold-out test (`2.597` sampel) tetap tersegel.
+- **Best parameters:** `{'model__class_weight': 'balanced_subsample', 'model__max_depth': 25, 'model__max_features': 'sqrt', 'model__min_samples_leaf': 1, 'model__min_samples_split': 11, 'model__n_estimators': 700}`
+- **Best mean CV Macro-F1:** `0,6751` (`mean_train_score = 0,9257`, `std_test_score = 0,0088`).
+- **Skor validasi sebelum vs sesudah tuning (`2.596` sampel validation set):**
+
+| Metrik Evaluasi | Sebelum Tuning | Sesudah Tuning | Perubahan |
+|---|---:|---:|---:|
+| **Accuracy** | $0,8351$ | $0,8209$ | $-0,0143$ |
+| **Precision positif** | $0,5385$ | $0,4827$ | $-0,0558$ |
+| **Recall positif** | $0,3570$ | **$0,4324$** | **$+0,0754$** |
+| **F1 positif** | $0,4293$ | **$0,4561$** | **$+0,0268$** |
+| **Macro-F1** | $0,6665$ | **$0,6745$** | **$+0,0080$** |
+| **ROC-AUC** | $0,7747$ | **$0,7764$** | **$+0,0018$** |
+| **PR-AUC** | $0,4664$ | $0,4575$ | $-0,0089$ |
+
+#### 6.2.5 Kontrol Overfitting  **[O]**
+
+Untuk membatasi kompleksitas ensemble pohon agar tidak sekadar menghafal sampel data latih, diterapkan kontrol berikut:
+1. **Pembatasan Kedalaman Pohon (`max_depth=25`) & Minimum Sampel Split (`min_samples_split=11`):** Mencegah pohon membelah cabang hingga sangat dalam pada node dengan jumlah sampel yang terlalu sedikit.
+2. **Subsampling Fitur Acak (`max_features='sqrt'`):** Setiap percabangan hanya mengevaluasi $\sqrt{36} = 6$ fitur acak, sehingga menurunkan korelasi antarpohon dan menekan variansi.
+3. **Bagging 700 Pohon (`n_estimators=700`) & `class_weight='balanced_subsample'`:** Merata-ratakan prediksi ratusan pohon bootstrap yang diseimbangkan bobotnya untuk menjaga stabilitas keputusan.
+4. **Diagnosis Gap Train–CV:** Pada kandidat terbaik (`min_samples_leaf=1`), *Train-CV Macro-F1 gap* masih tercatat sebesar **`0,2506`** (`mean_train_score = 0,9257` vs `mean_test_score = 0,6751`, dengan `std_test_score = 0,0088`). Hal ini menunjukkan masih adanya *overfitting* moderat terhadap data latih (kandidat dengan `min_samples_leaf` lebih besar dan `max_depth` lebih dangkal memiliki gap lebih kecil $\approx 0,10$, dengan CV Macro-F1 $\approx 0,6725$). Catatan ini menjadi acuan kontrol regularisasi lebih ketat atau *threshold tuning* pada tahap evaluasi.
+
+#### 6.2.6 Hasil Model  **[O → P]**
+
+Hasil evaluasi **Random Forest (Tuned)** pada **validation set** ($2.596$ sampel) dibandingkan dengan **Logistic Regression (Tuned)** dari `04_tuning_baseline_ml.ipynb` (semua pada split validation yang identik):
+
+| Model (Sesudah Tuning) | Accuracy | Precision Positif | Recall Positif | F1 Positif | Macro-F1 | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Logistic Regression (Baseline, `C=0.01`)** | $0,7396$ | $0,3636$ | **$0,6652$** | **$0,4702$** | $0,6488$ | **$0,7812$** | **$0,4884$** |
+| **Random Forest (Advanced, Tuned)** | **$0,8209$** | **$0,4827$** | $0,4324$ | $0,4561$ | **$0,6745$** | $0,7764$ | $0,4575$ |
+
+**Ringkasan Temuan pada Validation Set:**  
+Setelah tuning, Random Forest mengalami peningkatan **Recall positif sebesar $+7,54\%$** (dari $0,3570$ menjadi $0,4324$), **F1 positif ($+0,0268$)**, dan **Macro-F1 ($+0,0080$ hingga mencapai $0,6745$)** dibandingkan sebelum tuning. Meski demikian, tetap terlihat *trade-off* yang konsisten: Random Forest unggul pada **Macro-F1 ($0,6745$)**, **Accuracy ($82,09\%$)**, dan **Precision ($48,27\%$)**, sedangkan Logistic Regression tetap jauh lebih sensitif menangkap kasus risiko tinggi (**Recall $66,52\%$**, **ROC-AUC $0,7812$**, dan **PR-AUC $0,4884$**). Hold-out test set tetap belum disentuh pada tahap ini.
+
+---
+
+### 6.3 Model 3 — Deep Learning Model (WAJIB)
+
+#### 6.3.1 Deskripsi Model  **[M]**
+
+**Nama Model:** Tabular ResNet (MLP dengan *Residual Skip Connections*)
+
+**Jenis Deep Learning:**
+- [x] Multilayer Perceptron (MLP) - untuk tabular *(dengan arsitektur Residual Neural Network / Tabular ResNet)*
+- [ ] Convolutional Neural Network (CNN) - untuk image
+- [ ] Recurrent Neural Network (LSTM/GRU) - untuk sequential/text
+- [ ] Transfer Learning - untuk image
+- [ ] Transformer-based - untuk NLP
+- [ ] Autoencoder - untuk unsupervised
+- [ ] Neural Collaborative Filtering - untuk recommender
+
+**Alasan Pemilihan:**  
+Dataset penelitian berbentuk **data tabular heterogen** (gabungan numerik kontinu dan kategorikal hasil *one-hot encoding* menjadi $36$ fitur), bukan data citra spasial maupun urutan deret waktu. Oleh karena itu, dipilih arsitektur **Tabular ResNet** (MLP dengan dua blok *residual skip connections*, Gorishniy et al., 2021; He et al., 2016). Sambungan lewati identitas (*skip connection*) menjaga aliran gradien dan mempertahankan informasi fitur awal tetap mengalir mulus ketika jaringan bertambah dalam, sekaligus berperan sebagai pembanding *deep learning* yang adil terhadap model *ensemble* berbasis pohon (Random Forest).
+
+#### 6.3.2 Arsitektur Model, Hypothesis Space & Inductive Bias  **[M]**
+
+- **Inductive bias arsitektur:** Mengasumsikan representasi fitur *dense* dan komposisi fungsi non-linear bertingkat dengan koreksi aditif terhadap identitas ($\mathbf{x} + \mathcal{F}(\mathbf{x})$) dapat mempelajari interaksi antarvariabel psikologis dan kebiasaan bermain secara stabil; model tidak memaksakan asumsi lokalitas spasial (seperti CNN) maupun ketergantungan sekuensial waktu (seperti LSTM/RNN).
+- **Hypothesis space:** Jaringan `TabularResNet` memiliki kapasitas total **`72.193` parameter** yang seluruhnya dapat dilatih (*trainable*), tersusun atas 1 lapisan proyeksi awal (*stem*), 2 *ResidualBlock* (masing-masing 2 *hidden layer* Linear berlebar $128$ unit), dan 1 lapisan keluaran (*classification head*) berupa 1 logit biner.
+
+**Deskripsi Layer (`TabularResNet` di `04_deep_learning_design.ipynb`):**
+```
+1. Input Layer       : shape (batch, 36) [float32]
+2. Stem              : Linear(36 -> 128) -> BatchNorm1d(128) -> ReLU()
+3. ResidualBlock 1   : Linear(128 -> 128) -> BatchNorm1d(128) -> ReLU() -> Dropout(0.25)
+                       -> Linear(128 -> 128) -> BatchNorm1d(128)
+                       + Skip Connection: ReLU(x + F1(x))
+4. ResidualBlock 2   : Linear(128 -> 128) -> BatchNorm1d(128) -> ReLU() -> Dropout(0.25)
+                       -> Linear(128 -> 128) -> BatchNorm1d(128)
+                       + Skip Connection: ReLU(x + F2(x))
+5. Output Head       : Linear(128 -> 1) -> 1 logit (dipasangkan dengan BCEWithLogitsLoss)
+
+Total parameters     : 72,193
+Trainable parameters : 72,193
+```
+
+#### 6.3.3 Input & Preprocessing Khusus  **[M]**
+
+**Input shape:** `(36,)` per sampel, diproses dalam mini-batch berbentuk `(batch_size, 36)` (pada versi awal `batch_size = 256`; menghasilkan tensor latih `(7788, 36)` dan validasi `(2596, 36)`).
+
+**Preprocessing khusus untuk DL (`04_deep_learning_design.ipynb`):**
+- **Partisi identik bebas leakage:** Split tetap 60% train (`7.788`), 20% validation (`2.596`), dan 20% hold-out test (`2.597`) dengan `random_state=42`.
+- **Imputasi & Normalisasi Numerik:** `SimpleImputer(strategy='median')` diikuti `RobustScaler()` yang di-fit **hanya pada `X_train`**, agar skala fitur stabil untuk optimasi gradien dan bebas pengaruh nilai ekstrem.
+- **Encoding Kategorikal:** `SimpleImputer(strategy='most_frequent')` diikuti `OneHotEncoder(handle_unknown='ignore', sparse_output=False)` pada 7 fitur kategorikal.
+- **Konversi Tensor & Validasi NaN:** Hasil matriks ditransformasikan menjadi `np.float32` lalu ke tensor PyTorch `torch.float32` dengan verifikasi `0` nilai `NaN`.
+- **DataLoader:** Menggunakan `TensorDataset` dan `DataLoader(..., batch_size=256, shuffle=True, drop_last=True)` agar statistik `BatchNorm1d` tidak error pada batch terakhir yang berukuran $1$.
+- **Augmentasi:** Tidak diterapkan karena dataset merupakan data survei psikometrik tabular terstruktur (bukan citra/audio).
+
+#### 6.3.4 Optimization: Konfigurasi Training  **[O]**
+
+**Training Configuration (Versi Awal / Sanity Check di `04_deep_learning_design.ipynb`):**
+```
+- Framework        : PyTorch (device: cpu)
+- Optimizer        : AdamW
+- Learning rate    : 1e-3 (0.001)
+- Weight decay     : 1e-4
+- Loss function    : BCEWithLogitsLoss(pos_weight=positive_weight)
+                     [positive_weight = (N_neg / N_pos) dari y_train untuk menangani imbalance]
+- Metrics          : Train & Validation BCE Loss per epoch; evaluasi validation Macro-F1,
+                     Recall positif, ROC-AUC, dan PR-AUC
+- Batch size       : 256
+- Epochs           : 12 (sanity check awal)
+- Validation split : Validation set terpisah (2.596 sampel)
+- Callbacks        : Belum diaktifkan pada sanity check awal (EarlyStopping & LR Scheduler
+                     disiapkan untuk tahap optimasi lanjutan)
+- Regularisasi     : Dropout(0.25), BatchNorm1d(128), dan AdamW weight_decay=1e-4
+```
+
+**Eksperimen optimasi (versi awal vs rencana tahap lanjutan):**
+
+| Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val Metric |
+|---|---|---|---|---|---|
+| **Exp-1 (Sanity Check Awal)** | `1e-3` | `256` | `Dropout(0.25) + BatchNorm1d + Weight Decay(1e-4)` | `0,9497` (Ep 1) $\to$ `1,0817` (Ep 12) | `Macro-F1: 0,6181` \| `Recall: 0,6563` \| `ROC-AUC: 0,7478` |
+| **Exp-2 (Optimasi Lanjutan - *Planned*)** | *Tuning LR + Scheduler* | *Eksplorasi 64/128* | *+ EarlyStopping* | *TBD (Checkpoint berikutnya)* | *TBD (Checkpoint berikutnya)* |
+
+#### 6.3.5 Implementasi (Ringkas) & Hasil Training Awal (Sanity Check)  **[M + O]**
+
+**Framework:** PyTorch
+```python
+import torch
+from torch import nn
+from torch.utils.data import TensorDataset, DataLoader
+
+class ResidualBlock(nn.Module):
+    def __init__(self, width, dropout=0.25):
+        super().__init__()
+        self.layers = nn.Sequential(
+            nn.Linear(width, width), nn.BatchNorm1d(width), nn.ReLU(), nn.Dropout(dropout),
+            nn.Linear(width, width), nn.BatchNorm1d(width)
+        )
+        self.activation = nn.ReLU()
+
+    def forward(self, x):
+        return self.activation(x + self.layers(x))
+
+class TabularResNet(nn.Module):
+    def __init__(self, input_dim, width=128, dropout=0.25):
+        super().__init__()
+        self.stem = nn.Sequential(nn.Linear(input_dim, width), nn.BatchNorm1d(width), nn.ReLU())
+        self.blocks = nn.Sequential(ResidualBlock(width, dropout), ResidualBlock(width, dropout))
+        self.head = nn.Linear(width, 1)
+
+    def forward(self, x):
+        x = self.stem(x)
+        x = self.blocks(x)
+        return self.head(x).squeeze(1)
+
+criterion = nn.BCEWithLogitsLoss(pos_weight=positive_weight)
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
+```
+
+**Hasil Sanity Check Training (12 Epoch Pertama):**  
+Training awal berjalan lancar tanpa error dengan tren *loss* berikut:
+- **Epoch 01/12:** `train_loss = 0,9709` | `val_loss = 0,9497`
+- **Epoch 06/12:** `train_loss = 0,8215` | `val_loss = 1,0389`
+- **Epoch 12/12:** `train_loss = 0,7514` | `val_loss = 1,0817`
+- **Metrik Awal pada Validation Set (Epoch 12, threshold 0,50):** `Macro-F1 = 0,6181`, `Recall positif = 0,6563`, `ROC-AUC = 0,7478`, `PR-AUC = 0,4389`.
+
+**Diagnosis Awal:** *Train loss* turun konsisten dari `0,9709` ke `0,7514` (membuktikan *forward pass*, kalkulasi gradien, dan pembaruan bobot berfungsi dengan baik). Namun, *validation loss* cenderung naik setelah Epoch 1 (`0,9497` $\to$ `1,0817`), yang merupakan indikasi awal *overfitting* pada versi belum tertala ini. Oleh karena itu, tahap optimasi berikutnya akan menambahkan *Early Stopping*, penjadwalan *learning rate*, dan eksperimen regularisasi/ukuran batch sebelum membandingkan performa final di Bab 7.
+
+---
+
 ## DAFTAR PUSTAKA
 
 Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324
