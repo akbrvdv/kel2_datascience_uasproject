@@ -484,8 +484,21 @@ Aktual Negatif (0)      1.561 (TN)              584 (FP)
 Aktual Positif (1)        140 (FN)              311 (TP)
 ```
 
-**Analisis Hasil Awal Baseline:**  
-Penerapan `class_weight='balanced'` pada Logistic Regression menghasilkan trade-off yang selaras dengan tujuan penapisan awal (*screening*): model memprioritaskan sensitivitas dengan menangkap hampir 69% penderita kecemasan sedang–berat (Recall 0,690). Sebagai konsekuensi, timbul 584 alarm palsu (*False Positive*). Dalam domain kesehatan mental, kehilangan responden berisiko (*False Negative*) membawa dampak klinis yang jauh lebih fatal dibanding melakukan pemeriksaan skrining konfirmasi lanjutan (*False Positive*). Capaian ROC-AUC sebesar 0,7825 menetapkan standar *baseline* yang solid dan menantang bagi model advanced.
+**Analisis Hasil Awal Baseline & Tuning (`04_tuning_baseline_ml.ipynb`):**  
+Penerapan `class_weight='balanced'` pada Logistic Regression menghasilkan trade-off yang selaras dengan tujuan penapisan awal (*screening*): model memprioritaskan sensitivitas dengan menangkap hampir $69\%$ penderita kecemasan sedang–berat (Recall $0,690$). Sebagai konsekuensi, timbul $584$ alarm palsu (*False Positive*). Dalam domain kesehatan mental, kehilangan responden berisiko (*False Negative*) membawa dampak klinis yang jauh lebih fatal dibanding melakukan pemeriksaan skrining konfirmasi lanjutan (*False Positive*). Capaian ROC-AUC sebesar $0,7825$ menetapkan standar *baseline* yang solid dan menantang bagi model advanced.
+
+Untuk memastikan baseline merupakan pembanding yang adil, dilakukan *hyperparameter tuning* pada `notebooks/04_tuning_baseline_ml.ipynb` menggunakan **GridSearchCV** dengan **Stratified 5-Fold Cross-Validation** (`scoring='f1_macro'`):
+- **Search space:** `{'model__C': [0.01, 0.1, 1.0, 10.0, 100.0]}`
+- **Best parameters:** `{'model__C': 0.01}` (regularisasi $L_2$ lebih kuat)
+- **Best mean CV Macro-F1:** `0,6590` (`mean_train_score = 0,6595`, `std_test_score = 0,0076`; gap train–CV hanya `0,0006`, menandakan tidak ada overfitting).
+- **Perbandingan Validation Set (Sebelum `C=1.0` vs Sesudah `C=0.01`):**
+  - **Accuracy:** `0,7211` $\to$ `0,7396` (`+0,0185`)
+  - **Precision (positif):** `0,3475` $\to$ `0,3636` (`+0,0162`)
+  - **Recall (positif):** `0,6896` $\to$ `0,6652` (`-0,0244`)
+  - **F1 (positif):** `0,4621` $\to$ `0,4702` (`+0,0081`)
+  - **Macro-F1:** `0,6369` $\to$ **`0,6488`** (`+0,0119`)
+  - **ROC-AUC:** `0,7825` $\to$ `0,7812` (`-0,0014`)
+  - **PR-AUC:** `0,4889` $\to$ `0,4884` (`-0,0005`)
 
 ---
 
