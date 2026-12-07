@@ -1,0 +1,12 @@
+Tabular ResNet - final checkpoint
+Selected experiment: D: regularisasi bertahap
+Input dimension: 36
+Hidden width: 128
+Residual blocks: 2
+Trainable parameters: 72,193
+Best epoch (validation loss): 10
+Validation Macro-F1 at selected epoch: 0.6280
+Device/platform: cpu / CPU - AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD
+Training time: 9.05 seconds
+Checkpoint: ..\outputs\deep_learning\tabular_resnet_best.pt
+Preprocessor: ..\outputs\deep_learning\tabular_resnet_preprocessor.joblib

@@ -1,0 +1,7 @@
+Final evaluation - hold-out test
+Best Macro-F1 model: Random Forest (0.6775)
+Test samples: 2597 | threshold: 0.5 | test used only for final evaluation
+Metrics: outputs/evaluation/test_metrics.csv
+Confusion matrices: outputs/evaluation/confusion_matrices.json
+Feature importance: outputs/evaluation/random_forest_feature_importance.csv
+ML pipelines: outputs/models/

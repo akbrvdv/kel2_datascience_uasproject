@@ -767,6 +767,25 @@ Training awal berjalan lancar tanpa error dengan tren *loss* berikut:
 
 ---
 
+## Aplikasi Streamlit - Minggu 6
+
+Aplikasi menerima satu profil lalu menampilkan keluaran Logistic Regression, Random Forest, dan Tabular ResNet. Skor akhir adalah rata-rata probabilitas ketiga model. Target adalah label dataset `GAD_T >= 10`; keluaran bukan skor diagnosis.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+Jalankan notebook `notebooks/06_predict_evaluate_finalization.ipynb` terlebih dahulu untuk membuat pipeline ML dan berkas evaluasi di `outputs/`.
+
+**Cara mencoba dengan data nyata:**
+1. Di sidebar, pilih **Baris validation nyata**, pilih baris, lalu klik **Prediksi risiko**. Fitur baris ditampilkan, sedangkan label dan identitas responden tidak ditampilkan.
+2. Hasil menampilkan kategori tiap model dan kategori akhir dari rata-rata probabilitas ketiga model. Label 1 berarti `GAD_T >= 10`, bukan skor diagnosis.
+3. Pilih **Isi manual** untuk memasukkan fitur pemain usia 18–63, atau **Unggah CSV** untuk memprediksi beberapa baris. Kolom yang diperlukan mencakup `Hours`, `streams`, `Age`, `SWL_T`, `SPIN_T`, `Narcissism`, `Platform`, `Gender`, `Work`, `Degree`, `Game`/`Game_Clean`, `Playstyle`/`Playstyle_Clean`, dan `whyplay`/`whyplay_Clean`. Jangan sertakan item GAD atau kolom target.
+4. Tab **Penjelasan** menampilkan koefisien Logistic Regression dan feature importance Random Forest. Tab **Evaluasi Model** menampilkan metrik test set, confusion matrix, kurva ROC, dan loss ResNet dari notebook 06. Evaluasi test set hanya untuk pelaporan akhir.
+
 ## DAFTAR PUSTAKA
 
 Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324

@@ -1,0 +1,37 @@
+feature,importance
+num__SPIN_SWL_Ratio,0.2388710222412626
+num__SWL_T,0.16770211571234334
+num__SPIN_T,0.15471897109537686
+num__Hours,0.07552181544168815
+num__streams,0.06892815279831377
+num__Age,0.051221725734614684
+num__Narcissism,0.04124614155497984
+cat__whyplay_Clean_having fun,0.012554068882203909
+cat__Playstyle_Clean_Multiplayer - online - with real life friends,0.011943995583300587
+cat__Playstyle_Clean_Multiplayer - online - with strangers,0.011685826752033737
+cat__Work_Student at college / university,0.01153524792935365
+cat__whyplay_Clean_improving,0.010424140733761978
+cat__whyplay_Clean_winning,0.010400702501005566
+cat__Playstyle_Clean_Multiplayer - online - with online acquaintances or teammates,0.010355161874970358
+cat__Gender_Male,0.009982006099637508
+cat__Degree_High school diploma (or equivalent),0.009501733902237257
+cat__Work_Employed,0.00941255085810816
+cat__Game_Clean_League of Legends,0.008998122100139514
+cat__Degree_Bachelor (or equivalent),0.008935384260274817
+cat__Gender_Female,0.008423583376774197
+cat__Work_Student at school,0.008367071566988063
+cat__Work_Unemployed / between jobs,0.007989679314289006
+cat__Game_Clean_Other,0.007428817249302883
+cat__Playstyle_Clean_Singleplayer,0.0071773782517844465
+cat__whyplay_Clean_relaxing,0.007087517723822309
+cat__whyplay_Clean_Other,0.004628461380195519
+cat__Game_Clean_Counter Strike,0.003988912618043328
+cat__Degree_Master (or equivalent),0.003944520510397147
+cat__Game_Clean_Starcraft 2,0.0037421401013333602
+cat__Playstyle_Clean_Other,0.0036195145593787624
+cat__Game_Clean_World of Warcraft,0.0027824039689868596
+cat__Platform_PC,0.0024459002876153794
+"cat__Platform_Console (PS, Xbox, ...)",0.001996914573454808
+cat__Platform_Smartphone / Tablet,0.0010179074880652457
+cat__Gender_Other,0.0008860276969004632
+"cat__Degree_Ph.D., Psy. D., MD (or equivalent)",0.000534363277062056
