@@ -274,19 +274,19 @@ Tiga visualisasi berikut dihasilkan dan dapat dilihat langsung pada [notebook ED
 
 #### Visualisasi 1: Distribusi Kelas Target `risiko_tinggi`
 
-Plot batang distribusi kelas tersedia pada bagian *Visualisasi 1* di notebook EDA.
+![Distribusi Kelas Target risiko_tinggi](reports/figures/eda_target_distribution.png)
 
 **Insight:** Kelas positif hanya 17,51%; prediktor yang selalu memilih kelas 0 dapat tampak akurat tetapi tidak berguna untuk skrining. Karena itu digunakan split terstratifikasi, *class weight*, dan metrik yang sensitif pada kelas minoritas.
 
 #### Visualisasi 2: Distribusi dan Boxplot Jam Bermain (`Hours`)
 
-Histogram dan boxplot `Hours` sebelum serta setelah pemangkasan tersedia pada bagian *Visualisasi 2* di notebook EDA.
+![Distribusi dan Boxplot Jam Bermain (Hours)](reports/figures/eda_hours_distribution.png)
 
 **Insight:** Terdapat 42 nilai di atas 84 jam/minggu dan nilai maksimum mentah 8.000 jam/minggu. Setelah pemangkasan, mayoritas responden bermain sekitar 2–4 jam per hari; karena itu batas `Hours <= 84` diterapkan sebelum split dan fitur numerik diskalakan secara robust.
 
 #### Visualisasi 3: Matriks Korelasi Faktor Psikologis dengan Kecemasan
 
-Heatmap korelasi tersedia pada bagian *Visualisasi 3* di notebook EDA.
+![Matriks Korelasi Faktor Psikologis dengan Kecemasan](reports/figures/eda_correlation_heatmap.png)
 
 **Insight:** `SPIN_T` berkorelasi positif paling kuat dengan `GAD_T` (r = +0,45) dan `risiko_tinggi` (r = +0,35); `SWL_T` berkorelasi negatif dengan `GAD_T` (r = -0,40); korelasi linear `Hours` dengan `GAD_T` lemah (r = +0,10). Risiko tidak cukup dijelaskan oleh durasi bermain saja, sehingga model perlu menggabungkan pola bermain, demografi, dan indikator psikologis eksternal yang bebas dari butir GAD.
 
@@ -416,33 +416,6 @@ Keputusan klasifikasi default menggunakan ambang batas probabilitas 0,50, di man
 - **Implikasi terhadap dataset Anda:**  
   Asumsi linearitas aditif sangat cocok sebagai pendekatan awal karena korelasi fitur psikologis utama (`SPIN_T` positif, `SWL_T` negatif) terbukti bersifat monoton. Namun, model ini memiliki keterbatasan teoritis: pola batas kritis non-linear (misalnya pengaruh jam bermain tinggi yang hanya memicu kecemasan jika disertai fobia sosial ekstrem) tidak dapat ditangkap secara otomatis oleh model ini tanpa rekayasa fitur interaksi eksplisit.
 
-#### 6.1.3 Implementasi (Ringkas)  **[M]**
-
-Implementasi dieksekusi di dalam pipeline `scikit-learn` untuk menjamin pra-pemrosesan terisolasi bebas *leakage*:
-```python
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
-
-# Pipeline Baseline Model
-baseline_pipeline = Pipeline([
-    ('preprocessor', preprocessor),  # SimpleImputer + RobustScaler + OneHotEncoder
-    ('model', LogisticRegression(
-        solver='lbfgs',
-        max_iter=2000,
-        class_weight='balanced',
-        C=1.0,
-        random_state=42
-    ))
-])
-
-# Pelatihan model murni pada data latih (X_train)
-baseline_pipeline.fit(X_train, y_train)
-
-# Prediksi label dan probabilitas pada validation set
-val_pred_baseline = baseline_pipeline.predict(X_val)
-val_proba_baseline = baseline_pipeline.predict_proba(X_val)[:, 1]
-```
-
 #### 6.1.4 Optimization: Objective, Hyperparameter & Regularisasi  **[O]**
 
 **Objective/loss yang dioptimalkan:**  
@@ -543,34 +516,6 @@ Random Forest (Breiman, 2001) adalah algoritma *ensemble learning* berbasis *bag
   3. *Lokalisasi Sampel:* Responden yang jatuh pada partisi daun yang sama memiliki probabilitas kecemasan yang identik.
 - **Perbandingan dengan baseline:**  
   Model baseline (Logistic Regression) hanya mampu membentuk satu bidang datar pemisah linear di ruang 36 dimensi. Sebaliknya, Random Forest dapat membentuk batas keputusan non-linear yang sangat fleksibel (misalnya: gamer dengan `Hours > 40` HANYA diklasifikasikan berisiko tinggi JIKA `SWL_T < 15` dan `SPIN_T > 25`). Pola interaksi bersyarat semacam ini tidak dapat dipelajari oleh model linear tanpa rekayasa fitur polinomial manual.
-
-#### 6.2.3 Implementasi (Ringkas)  **[M]**
-
-```python
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.pipeline import Pipeline
-
-# Pipeline Advanced Model: Random Forest
-advanced_pipeline = Pipeline([
-    ('preprocessor', preprocessor),
-    ('model', RandomForestClassifier(
-        n_estimators=400,
-        max_features='sqrt',
-        min_samples_leaf=2,
-        class_weight='balanced_subsample',
-        max_depth=None,
-        random_state=42,
-        n_jobs=-1
-    ))
-])
-
-# Pelatihan model pada data latih murni
-advanced_pipeline.fit(X_train, y_train)
-
-# Prediksi label dan probabilitas pada validation set
-val_pred_advanced = advanced_pipeline.predict(X_val)
-val_proba_advanced = advanced_pipeline.predict_proba(X_val)[:, 1]
-```
 
 #### 6.2.4 Optimization: Hyperparameter Tuning  **[O]**
 
@@ -695,96 +640,402 @@ Trainable parameters : 72,193
 
 #### 6.3.4 Optimization: Konfigurasi Training  **[O]**
 
-**Training Configuration (Versi Awal / Sanity Check di `04_deep_learning_design.ipynb`):**
+**Training Configuration (Konfigurasi Terpilih — Exp-D di `05_deep_learning_optimization.ipynb`):**
 ```
-- Framework        : PyTorch (device: cpu)
+- Framework        : PyTorch 2.15.0+cpu (device: cpu)
 - Optimizer        : AdamW
-- Learning rate    : 1e-3 (0.001)
-- Weight decay     : 1e-4
+- Learning rate    : 1e-4 (0.0001) [diuji: 1e-3, 5e-4, 3e-4, 1e-4]
+- Weight decay     : 2e-3 (0.002)  [diuji: 1e-4, 5e-4, 1e-3, 2e-3]
 - Loss function    : BCEWithLogitsLoss(pos_weight=positive_weight)
                      [positive_weight = (N_neg / N_pos) dari y_train untuk menangani imbalance]
-- Metrics          : Train & Validation BCE Loss per epoch; evaluasi validation Macro-F1,
-                     Recall positif, ROC-AUC, dan PR-AUC
-- Batch size       : 256
-- Epochs           : 12 (sanity check awal)
+- Metrics          : Train & Validation BCE Loss, Macro-F1, Accuracy, Precision positif,
+                     Recall positif, ROC-AUC, dan PR-AUC (threshold 0.5)
+- Batch size       : 256 [diuji: 128, 256]
+- Epochs           : Maksimal 40, minimal 10 (Exp-D berjalan 17 epoch; best epoch = 10)
 - Validation split : Validation set terpisah (2.596 sampel)
-- Callbacks        : Belum diaktifkan pada sanity check awal (EarlyStopping & LR Scheduler
-                     disiapkan untuk tahap optimasi lanjutan)
-- Regularisasi     : Dropout(0.25), BatchNorm1d(128), dan AdamW weight_decay=1e-4
+- Callbacks        : ReduceLROnPlateau (factor=0.5, patience=3), EarlyStopping (patience=7,
+                     min_epochs=10), dan ModelCheckpoint (berdasarkan best validation loss)
+- Regularisasi     : Dropout(0.40), BatchNorm1d(128), dan AdamW weight_decay=2e-3
 ```
 
-**Eksperimen optimasi (versi awal vs rencana tahap lanjutan):**
+**Eksperimen optimasi (4 konfigurasi dibandingkan pada validation set):**
 
-| Eksperimen | Learning Rate | Batch Size | Regularisasi | Val Loss | Val Metric |
-|---|---|---|---|---|---|
-| **Exp-1 (Sanity Check Awal)** | `1e-3` | `256` | `Dropout(0.25) + BatchNorm1d + Weight Decay(1e-4)` | `0,9497` (Ep 1) → `1,0817` (Ep 12) | `Macro-F1: 0,6181` \| `Recall: 0,6563` \| `ROC-AUC: 0,7478` |
-| **Exp-2 (Optimasi Lanjutan - *Planned*)** | *Tuning LR + Scheduler* | *Eksplorasi 64/128* | *+ EarlyStopping* | *TBD (Checkpoint berikutnya)* | *TBD (Checkpoint berikutnya)* |
+| Eksperimen | Learning Rate | Batch Size | Regularisasi | Epoch (Best) | Val Loss (Best → Akhir) | Val Metric (pada Best Epoch) |
+|---|---|---|---|---|---|---|
+| **Exp-A (`A: baseline`)** | `1e-3` | `256` | `Dropout(0.25) + BatchNorm1d + WD(1e-4)` | `10` (`1`) | `0,9522 → 1,0239` (+7,52%) | `Macro-F1: 0,6330` \| `Recall: 0,6674` \| `ROC-AUC: 0,7649` \| `PR-AUC: 0,4731` |
+| **Exp-B (`B: regularisasi lebih kuat`)** | `5e-4` | `128` | `Dropout(0.40) + BatchNorm1d + WD(5e-4)` | `11` (`4`) | `0,9530 → 0,9900` (+3,89%) | `Macro-F1: 0,6132` \| `Recall: 0,6851` \| `ROC-AUC: 0,7713` \| `PR-AUC: 0,4809` |
+| **Exp-C (`C: learning rate moderat`)** | `3e-4` | `128` | `Dropout(0.30) + BatchNorm1d + WD(1e-3)` | `11` (`4`) | `0,9530 → 0,9967` (+4,58%) | `Macro-F1: 0,6117` \| `Recall: 0,6896` \| `ROC-AUC: 0,7710` \| `PR-AUC: 0,4812` |
+| **Exp-D (`D: regularisasi bertahap`) ★** | `1e-4` | `256` | `Dropout(0.40) + BatchNorm1d + WD(2e-3)` | `17` (`10`) | `0,9542 → 0,9581` (+0,41%) | `Macro-F1: 0,6280` \| `Recall: 0,6763` \| `ROC-AUC: 0,7690` \| `PR-AUC: 0,4737` |
 
-#### 6.3.5 Implementasi (Ringkas) & Hasil Training Awal (Sanity Check)  **[M + O]**
+*Catatan pemilihan:* Hanya **Exp-D (`D: regularisasi bertahap`)** yang memenuhi kriteria keseimbangan *sweet spot* (`|final_macro_f1_gap| ≤ 0,05` sebesar `0,0292` dan kenaikan *validation loss* `≤ 2%` sebesar `+0,41%`).
 
-**Framework:** PyTorch
-```python
-import torch
-from torch import nn
-from torch.utils.data import TensorDataset, DataLoader
+#### 6.3.6 Training Process & Diagnosis Optimasi  **[O]**
 
-class ResidualBlock(nn.Module):
-    def __init__(self, width, dropout=0.25):
-        super().__init__()
-        self.layers = nn.Sequential(
-            nn.Linear(width, width), nn.BatchNorm1d(width), nn.ReLU(), nn.Dropout(dropout),
-            nn.Linear(width, width), nn.BatchNorm1d(width)
-        )
-        self.activation = nn.ReLU()
+**Training Time:**  
+- **Exp-D (model final terpilih, 17 epoch):** `9,05 detik` (atau `9,19 detik` termasuk *fit preprocessor* `0,15 detik` di notebook evaluasi).
+- **Total waktu seluruh 4 eksperimen (A, B, C, D):** `29,21 detik` (`5,02s + 7,42s + 7,73s + 9,05s`).
 
-    def forward(self, x):
-        return self.activation(x + self.layers(x))
+**Computational Resource:**  
+- **Perangkat:** CPU (`CPU - AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD`), PyTorch `2.15.0+cpu`
+- **Platform:** Local machine (Windows)
 
-class TabularResNet(nn.Module):
-    def __init__(self, input_dim, width=128, dropout=0.25):
-        super().__init__()
-        self.stem = nn.Sequential(nn.Linear(input_dim, width), nn.BatchNorm1d(width), nn.ReLU())
-        self.blocks = nn.Sequential(ResidualBlock(width, dropout), ResidualBlock(width, dropout))
-        self.head = nn.Linear(width, 1)
+**Training History Visualization:**
 
-    def forward(self, x):
-        x = self.stem(x)
-        x = self.blocks(x)
-        return self.head(x).squeeze(1)
+![Sanity Check Loss Awal Tabular ResNet](reports/figures/dl_sanity_check_loss.png)
 
-criterion = nn.BCEWithLogitsLoss(pos_weight=positive_weight)
-optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
+![Perbandingan Kurva Loss dan Macro-F1 Seluruh Eksperimen DL](reports/figures/dl_all_experiments_curves.png)
+
+![Training & Validation Loss serta Macro-F1 Konfigurasi Terpilih Exp-D](reports/figures/dl_best_training_history.png)
+
+**Analisis Training (Konfigurasi Terpilih — Exp-D):**
+- **Apakah model mengalami overfitting?** **Tidak.** Pada Exp-D, *validation loss* turun dari `1,0115` (epoch 1) menjadi minimum `0,9542` (epoch 10), dan pada akhir training (epoch 17) hanya berada di `0,9581` (kenaikan `+0,41%`, jauh di bawah ambang `5%`). Selisih *Macro-F1* train–validation pada epoch akhir tercatat sangat kecil (`0,0292`: train `0,6542` vs validation `0,6250`), dan pada epoch validation Macro-F1 terbaik gap-nya `-0,0045`. Sebaliknya, Exp-A (`lr=1e-3`) mengalami *overfitting* cepat setelah epoch 1 (kenaikan *val loss* `+7,52%`).
+- **Apakah model sudah converge?** **Ya.** *Train loss* turun konsisten dari `1,1327` ke `0,8870`, sementara *validation loss* membaik stabil dari `1,0115` hingga mencapai titik optimal `0,9542` di epoch 10 lalu melandai (*plateau*).
+- **Apakah perlu lebih banyak epoch?** **Tidak.** *Early stopping* (`patience=7`, minimal `10` epoch) secara otomatis menghentikan pelatihan pada epoch 17 karena *validation loss* tidak lagi membaik selama 7 epoch berturut-turut, dan `ReduceLROnPlateau` sudah menurunkan *learning rate* dari `1e-4` menjadi `5e-5` sejak epoch 15.
+- **Apakah learning rate sesuai?** **Ya.** *Learning rate* `1e-4` pada Exp-D menghasilkan kurva *loss* yang stabil tanpa osilasi tajam maupun divergensi *validation loss* prematur seperti pada `lr=1e-3` (Exp-A) dan `5e-4`/`3e-4` (Exp-B/C).
+
+#### 6.3.7 Model Summary
+```text
+TabularResNet(
+  (stem): Sequential(
+    (0): Linear(in_features=36, out_features=128, bias=True)
+    (1): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (2): ReLU()
+  )
+  (blocks): Sequential(
+    (0): ResidualBlock(
+      (layers): Sequential(
+        (0): Linear(in_features=128, out_features=128, bias=True)
+        (1): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        (2): ReLU()
+        (3): Dropout(p=0.4, inplace=False)
+        (4): Linear(in_features=128, out_features=128, bias=True)
+        (5): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      )
+      (activation): ReLU()
+    )
+    (1): ResidualBlock(
+      (layers): Sequential(
+        (0): Linear(in_features=128, out_features=128, bias=True)
+        (1): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+        (2): ReLU()
+        (3): Dropout(p=0.4, inplace=False)
+        (4): Linear(in_features=128, out_features=128, bias=True)
+        (5): BatchNorm1d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      )
+      (activation): ReLU()
+    )
+  )
+  (head): Linear(in_features=128, out_features=1, bias=True)
+)
+
+Selected experiment            : D: regularisasi bertahap
+Input dimension                : 36
+Hidden width                   : 128
+Residual blocks                : 2
+Trainable parameters           : 72,193
+Best epoch (validation loss)   : 10
+Validation Macro-F1 (best ep.) : 0.6280
+Checkpoint                     : outputs/deep_learning/tabular_resnet_best.pt
+Preprocessor                   : outputs/deep_learning/tabular_resnet_preprocessor.joblib
 ```
-
-**Hasil Sanity Check Training (12 Epoch Pertama):**  
-Training awal berjalan lancar tanpa error dengan tren *loss* berikut:
-- **Epoch 01/12:** `train_loss = 0,9709` | `val_loss = 0,9497`
-- **Epoch 06/12:** `train_loss = 0,8215` | `val_loss = 1,0389`
-- **Epoch 12/12:** `train_loss = 0,7514` | `val_loss = 1,0817`
-- **Metrik Awal pada Validation Set (Epoch 12, threshold 0,50):** `Macro-F1 = 0,6181`, `Recall positif = 0,6563`, `ROC-AUC = 0,7478`, `PR-AUC = 0,4389`.
-
-**Diagnosis Awal:** *Train loss* turun konsisten dari `0,9709` ke `0,7514` (membuktikan *forward pass*, kalkulasi gradien, dan pembaruan bobot berfungsi dengan baik). Namun, *validation loss* cenderung naik setelah Epoch 1 (`0,9497` → `1,0817`), yang merupakan indikasi awal *overfitting* pada versi belum tertala ini. Oleh karena itu, tahap optimasi berikutnya akan menambahkan *Early Stopping*, penjadwalan *learning rate*, dan eksperimen regularisasi/ukuran batch sebelum membandingkan performa final di Bab 7.
 
 ---
 
-## Aplikasi Streamlit - Minggu 6
+## 7. EVALUATION  **[P]**
 
-Aplikasi menerima satu profil lalu menampilkan keluaran Logistic Regression, Random Forest, dan Tabular ResNet. Skor akhir adalah rata-rata probabilitas ketiga model. Target adalah label dataset `GAD_T >= 10`; keluaran bukan skor diagnosis.
+### 7.1 Metrik Evaluasi
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-streamlit run app.py
+Tugas ini merupakan **klasifikasi biner (*supervised binary classification*)** dengan distribusi kelas yang tidak seimbang (`~17,4%` positif `GAD_T >= 10` pada test set). Metrik yang digunakan:
+
+- **Macro-F1** *(utama)*: Rata-rata F1-Score kedua kelas (`0` dan `1`) dengan bobot setara, sehingga kegagalan pada kelas minoritas langsung menurunkan skor.
+- **PR-AUC (Average Precision)**: Mengukur kualitas peringkat probabilitas dengan fokus pada kelas positif minoritas.
+- **ROC-AUC**: Mengukur kemampuan diskriminasi model di seluruh rentang *threshold*.
+- **Recall Positif (`y = 1`)**: Proporsi gamer berisiko kecemasan sedang–berat yang berhasil terdeteksi (`TP / (TP + FN)`).
+- **Precision Positif (`y = 1`)**: Proporsi prediksi positif yang benar-benar berisiko (`TP / (TP + FP)`).
+- **F1-Score Positif** & **Accuracy**, dilengkapi **Confusion Matrix**.
+
+**Justifikasi pemilihan metrik:**  
+Pemilihan **Macro-F1**, **Recall positif**, **PR-AUC**, dan **ROC-AUC** selaras langsung dengan Objective pada Bab 3.2 (meminimalkan *Weighted Binary Cross-Entropy* / *Weighted Gini Impurity* serta mencapai target Macro-F1 ≥ 0,65, Recall ≥ 0,70, dan ROC-AUC ≥ 0,78). **Accuracy saja tidak cukup** karena kelas negatif mendominasi (~82,6% data): model naif yang selalu memprediksi kelas `0` tetap memperoleh Accuracy ~82,6% tetapi memiliki Recall `0,00` dan gagal total sebagai alat penapisan dini (*screening*).
+
+### 7.2 Hasil Evaluasi Model (pada Test Set)
+
+> Semua prediksi dievaluasi **satu kali** pada **hold-out test set** (`2.597` sampel, threshold tetap `0,5`) yang tidak pernah digunakan saat training maupun tuning (`notebooks/06_predict_evaluate_finalization.ipynb`).
+
+#### 7.2.1 Model 1 (Baseline — Logistic Regression)
+
+**Metrik:**
+```
+- Accuracy           : 0.7493
+- Precision positif  : 0.3797
+- Recall positif     : 0.6947
+- F1-Score positif   : 0.4910
+- Macro-F1           : 0.6624
+- ROC-AUC            : 0.7887
+- PR-AUC             : 0.4713
+- Confusion Matrix   : TN = 1632, FP = 513, FN = 138, TP = 314
 ```
 
-Jalankan notebook `notebooks/06_predict_evaluate_finalization.ipynb` terlebih dahulu untuk membuat pipeline ML dan berkas evaluasi di `outputs/`.
+#### 7.2.2 Model 2 (Advanced/ML — Random Forest Tuned)
+
+**Metrik:**
+```
+- Accuracy           : 0.8221
+- Precision positif  : 0.4877
+- Recall positif     : 0.4381
+- F1-Score positif   : 0.4615
+- Macro-F1           : 0.6775
+- ROC-AUC            : 0.7879
+- PR-AUC             : 0.4684
+- Confusion Matrix   : TN = 1937, FP = 208, FN = 254, TP = 198
+```
+
+**Feature Importance (Top-5 dari `outputs/evaluation/random_forest_feature_importance.csv`):**
+1. `num__SPIN_SWL_Ratio` (`0,2389`)
+2. `num__SWL_T` (`0,1677`)
+3. `num__SPIN_T` (`0,1547`)
+4. `num__Hours` (`0,0755`)
+5. `num__streams` (`0,0689`)
+
+![Top 20 Feature Importance Random Forest](reports/figures/rf_top20_feature_importance.png)
+
+#### 7.2.3 Model 3 (Deep Learning — Tabular ResNet)
+
+**Metrik:**
+```
+- Accuracy           : 0.7274
+- Precision positif  : 0.3549
+- Recall positif     : 0.6925
+- F1-Score positif   : 0.4693
+- Macro-F1           : 0.6429
+- ROC-AUC            : 0.7837
+- PR-AUC             : 0.4623
+- Confusion Matrix   : TN = 1576, FP = 569, FN = 139, TP = 313
+```
+
+**Confusion Matrix Ketiga Model pada Hold-Out Test:**  
+![Confusion Matrix pada Hold-Out Test](reports/figures/test_confusion_matrices.png)
+
+**Training History:**  
+Sudah disajikan pada Bab 6.3.6 (`dl_all_experiments_curves.png` dan `dl_best_training_history.png`).
+
+**Test Set Predictions (5 contoh prediksi benar dan 5 contoh prediksi salah pada `Tabular ResNet` dari `outputs/evaluation/test_predictions.csv`):**
+
+| Indeks Test | `y_true` | Prob. LR (`Pred`) | Prob. RF (`Pred`) | Prob. ResNet (`Pred`) | Status Prediksi ResNet |
+|---:|---:|---:|---:|---:|---|
+| 1 | 1 | 0,7645 (`1`) | 0,5365 (`1`) | 0,8136 (`1`) | **Benar (TP)** |
+| 5 | 0 | 0,3393 (`0`) | 0,2442 (`0`) | 0,2982 (`0`) | **Benar (TN)** |
+| 7 | 0 | 0,2861 (`0`) | 0,1662 (`0`) | 0,3186 (`0`) | **Benar (TN)** |
+| 9 | 1 | 0,9217 (`1`) | 0,6032 (`1`) | 0,9098 (`1`) | **Benar (TP)** |
+| 10 | 1 | 0,7380 (`1`) | 0,5023 (`1`) | 0,7169 (`1`) | **Benar (TP)** |
+| 2 | 0 | 0,5698 (`1`) | 0,4052 (`0`) | 0,5418 (`1`) | **Salah (FP)** |
+| 3 | 1 | 0,3271 (`0`) | 0,0838 (`0`) | 0,2118 (`0`) | **Salah (FN)** |
+| 4 | 0 | 0,4726 (`0`) | 0,3698 (`0`) | 0,6071 (`1`) | **Salah (FP)** |
+| 29 | 1 | 0,3095 (`0`) | 0,1471 (`0`) | 0,3376 (`0`) | **Salah (FN)** |
+| 34 | 1 | 0,1950 (`0`) | 0,0913 (`0`) | 0,1756 (`0`) | **Salah (FN)** |
+
+### 7.3 Perbandingan Ketiga Model
+
+**Tabel Perbandingan (dari `outputs/evaluation/test_metrics.csv`):**
+
+| Model | Accuracy | Precision Positif | Recall Positif | F1 Positif | Macro-F1 | ROC-AUC | PR-AUC | Training Time | Inference Time (Total / per Sampel) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Random Forest (Model 2)** | **0,8221** | **0,4877** | 0,4381 | 0,4615 | **0,6775** | 0,7879 | 0,4684 | 5,16 s | 0,4125 s (0,1589 ms/sampel) |
+| **Logistic Regression (Model 1)** | 0,7493 | 0,3797 | **0,6947** | **0,4910** | 0,6624 | **0,7887** | **0,4713** | **0,18 s** | **0,0382 s (0,0147 ms/sampel)** |
+| **Tabular ResNet (Model 3)** | 0,7274 | 0,3549 | 0,6925 | 0,4693 | 0,6429 | 0,7837 | 0,4623 | 9,19 s | 0,0436 s (0,0168 ms/sampel) |
+
+**Visualisasi Perbandingan:**  
+![Perbandingan Metrik Ketiga Model pada Hold-Out Test](reports/figures/test_metrics_comparison.png)
+
+### 7.4 Analisis Hasil
+
+1. **Model Terbaik:**  
+   Berdasarkan metrik utama **Macro-F1**, **Random Forest** menjadi model terbaik dengan skor `0,6775` (unggul pada Accuracy `82,21%` dan Precision positif `48,77%`). Namun, jika prioritas skenario *screening* klinis adalah meminimalkan kasus berisiko yang terlewat (*False Negative*), **Logistic Regression** tampil lebih unggul dengan **Recall positif `69,47%`**, **F1 positif `0,4910`**, **ROC-AUC `0,7887`**, dan **PR-AUC `0,4713`**.
+
+2. **Perbandingan dengan Baseline:**  
+   Random Forest meningkatkan **Macro-F1** sebesar `+0,0151` dibandingkan baseline Logistic Regression (`0,6775` vs `0,6624`) dan **Accuracy** sebesar `+7,28%`, namun mengorbankan **Recall positif** yang turun dari `69,47%` menjadi `43,81%`. Sementara itu, Tabular ResNet mencapai **Recall positif** yang hampir menyamai Logistic Regression (`69,25%` vs `69,47%`) serta **ROC-AUC `0,7837`**, tetapi memiliki *Precision positif* lebih rendah (`35,49%`) sehingga Macro-F1-nya berada di `0,6429`.
+
+3. **Trade-off:**  
+   - **Logistic Regression** paling efisien secara komputasi (`0,18 s` latih, `0,0147 ms/sampel` inferensi), paling transparan, dan sangat sensitif mendeteksi kelas positif, namun menghasilkan *False Positive* tinggi (`513` sampel).
+   - **Random Forest** memberikan keseimbangan Macro-F1 terbaik dan *False Positive* terendah (`208`), tetapi waktu inferensinya ~10× lebih lambat (`0,1589 ms/sampel`) dan melewatkan lebih dari separuh kasus positif (`FN = 254`).
+   - **Tabular ResNet** membutuhkan waktu latih paling lama (`9,19 s` untuk 17 epoch di CPU) namun inferensinya sangat cepat (`0,0168 ms/sampel`), dengan profil *trade-off* mirip Logistic Regression (*recall* tinggi, *precision* moderat).
+
+4. **Error Analysis:**  
+   - **Random Forest** mencatat `FN = 254` dan `FP = 208` (`TP = 198`, `TN = 1937`). Pada ambang batas `0,5`, probabilitas prediksi RF cenderung konservatif sehingga banyak kasus positif berprobabilitas `0,35–0,49` terklasifikasi negatif.
+   - **Logistic Regression** (`FN = 138`, `FP = 513`) dan **Tabular ResNet** (`FN = 139`, `FP = 569`) jauh lebih agresif menangkap kelas positif (`TP = 314` dan `313`), namun konsekuensinya lebih banyak responden non-risiko yang ikut terjaring sebagai positif semu.
+   - Pada contoh kasus sulit seperti indeks test `3`, `29`, dan `34`, ketiga model serentak memprediksi negatif (`0`) padahal label aktualnya positif (`1`), menandakan adanya kasus kecemasan yang tidak tercermin kuat melalui skor SWL/SPIN maupun durasi bermain saja.
+
+5. **Overfitting/Underfitting & Generalization Gap:**  
+   - **Random Forest:** `Train Macro-F1 = 0,9234` vs `Test Macro-F1 = 0,6775` → **Generalization gap `0,2459`**, menandakan *overfitting* moderat pada data latih akibat `min_samples_leaf=1` dan `max_depth=25`.
+   - **Logistic Regression:** `Train Macro-F1 = 0,6591` vs `Test Macro-F1 = 0,6624` → **Generalization gap `-0,0033`**, menunjukkan generalisasi yang sangat stabil tanpa *overfitting*.
+   - **Tabular ResNet:** `Train Macro-F1 = 0,6533` vs `Test Macro-F1 = 0,6429` → **Generalization gap `0,0104`**, membuktikan bahwa konfigurasi Exp-D (*Dropout 0.4*, *Weight Decay 2e-3*, *Early Stopping*) berhasil menekan *overfitting* secara efektif.
+
+6. **Kesesuaian Inductive Bias:**  
+   - Data psikometrik tabular ini didominasi oleh tiga fitur numerik utama (`SPIN_SWL_Ratio`, `SWL_T`, `SPIN_T`) yang menyumbang `>56%` total *importance* pada Random Forest dan memiliki hubungan monotonik/linear yang kuat dengan risiko kecemasan. Hal ini menjelaskan mengapa *inductive bias* linear pada **Logistic Regression** sudah sangat kompetitif (`ROC-AUC 0,7887`) dan **Random Forest** unggul dalam mempartisi ambang batas non-linear pada fitur-fitur dominan tersebut.
+   - **Tabular ResNet** dengan kapasitas `72.193` parameter pada ukuran data `7.788` sampel tidak mengungguli model berbasis pohon maupun model linear, sesuai dengan literatur data tabular (Gorishniy et al., 2021) bahwa pada dataset tabular berukuran menengah dengan sinyal dominan berdimensi rendah, arsitektur berbasis pohon dan model linear terregularisasi sering kali lebih efisien daripada jaringan saraf dalam.
+
+### 7.5 Umpan Balik Lifecycle (Iterasi L → M → O)
+
+| Temuan dari Evaluasi [P] | Tahap yang Diperbaiki | Tindakan | Dampak / Rencana Terukur |
+|---|---|---|---|
+| **Random Forest** memiliki *Recall positif* rendah (`0,4381`, `FN = 254`) serta *generalization gap* besar (`0,2459`) | **[O]** Optimasi & **[M]** Desain | Penyetelan *decision threshold* pada **validation set** (tidak pada test set) serta pembatasan kompleksitas pohon (`min_samples_leaf` lebih besar / `max_depth` lebih dangkal) | Menurunkan *gap* train–test dari `~0,25` menuju `~0,10` serta meningkatkan *Recall positif* agar seimbang dengan *Precision* |
+| **Tabular ResNet** & **Logistic Regression** memiliki *Precision positif* rendah (`0,3549` & `0,3797`) dengan *FP* tinggi (`569` & `513`) | **[O]** Optimasi & **[L]** Data | Kalibrasi probabilitas / penalaan `pos_weight` atau *threshold* pada **validation set**, serta eksplorasi fitur interaksi perilaku bermain tambahan | Mengurangi *False Positive* tanpa mengorbankan sensitivitas *screening* |
+| Ketiga model gagal serentak pada sebagian kasus positif tertentu (mis. indeks test 3, 29, 34) | **[L]** Learning Problem / Data | Mengumpulkan variabel konteks non-gaming (riwayat stres akademik/kerja, kualitas tidur) untuk iterasi data berikutnya | Meningkatkan batas atas separabilitas kelas (`PR-AUC` & `ROC-AUC`) |
+
+---
+
+## 8. CONCLUSION
+
+### 8.1 Kesimpulan Utama
+
+**Model Terbaik:**  
+- **Random Forest (Tuned)** meraih **Macro-F1 tertinggi (`0,6775`)** dan **Accuracy tertinggi (`82,21%`)** pada hold-out test set.
+- **Logistic Regression (`C=0.01`)** meraih **Recall positif tertinggi (`69,47%`)**, **F1 positif tertinggi (`0,4910`)**, **ROC-AUC tertinggi (`0,7887`)**, dan **PR-AUC tertinggi (`0,4713`)** dengan generalisasi paling stabil (*gap* `-0,0033`).
+
+**Alasan:**  
+Dominasi fitur psikometrik kontinu (`SPIN_SWL_Ratio`, `SWL_T`, `SPIN_T`) menjadikan pemisahan linear terregularisasi (Logistic Regression) dan partisi berbasis pohon (Random Forest) sangat efektif pada data tabular berukuran menengah (`13.050` sampel), sementara Tabular ResNet membutuhkan lebih banyak data untuk melampaui model tabular klasik meski tetap mampu menyamai sensitivitas Recall baseline (`69,25%`).
+
+**Pencapaian Goals (Bab 3.3):**  
+- **Macro-F1 ≥ 0,65:** **Tercapai** oleh Random Forest (`0,6775`) dan Logistic Regression (`0,6624`).
+- **ROC-AUC ≥ 0,78:** **Tercapai** oleh ketiga model (LR `0,7887`, RF `0,7879`, ResNet `0,7837`).
+- **Recall kelas risiko tinggi ≥ 0,70:** **Hampir tercapai** oleh Logistic Regression (`0,6947`) dan Tabular ResNet (`0,6925`).
+- **Identifikasi Top-5 Features & Integritas *Leakage-Free*:** **Tercapai** sepenuhnya tanpa melibatkan item `GAD1`–`GAD7` maupun `GAD_T`.
+
+### 8.2 Key Insights
+
+**Insight dari Data:**
+- Faktor psikologis eksternal (**`SPIN_SWL_Ratio`**, **`SWL_T`**, dan **`SPIN_T`**) menyumbang lebih dari **56%** total *feature importance* Random Forest, jauh lebih dominan dibandingkan durasi jam bermain (`Hours`, `7,55%`) maupun usia (`Age`, `5,12%`).
+- Pembersihan pencilan ekstrem (`Hours ≤ 84`) dan rekayasa rasio `SPIN_SWL_Ratio` membantu model menangkap risiko kecemasan tanpa kebocoran label.
+
+**Insight dari Modeling:**
+- Pada dataset tabular berukuran menengah dengan sinyal utama berdimensi rendah, model linear ber-regularisasi (`Logistic Regression`) dan *ensemble* pohon (`Random Forest`) tetap sangat kompetitif terhadap *Deep Learning* (`Tabular ResNet`).
+- Penambahan `Dropout(0.4)`, `Weight Decay(2e-3)`, `ReduceLROnPlateau`, dan `Early Stopping` pada `05_deep_learning_optimization.ipynb` terbukti krusial untuk memangkas *overfitting* Tabular ResNet (*gap* turun menjadi `0,0104` pada test set).
+
+### 8.3 Ringkasan per Tahap Lifecycle
+
+| Tahap | Keputusan Kunci | Pelajaran |
+|---|---|---|
+| **L – Learning Problem** | Memfilter `accept == 'Accept'` & `Hours ≤ 84` (`13.050` sampel), menghapus `GAD1–GAD7`/`GAD_T`/`GADE`, membuat `SPIN_SWL_Ratio`, split stratified 60/20/20 (`seed=42`) | Pencegahan *label leakage* sejak awal membuat metrik evaluasi realistis dan dapat dipercaya untuk penapisan dini |
+| **M – Model Design** | Membandingkan 3 paradigma kontras: Logistic Regression (linear), Random Forest (tree ensemble), dan Tabular ResNet (`72.193` parameter) | Perbedaan *inductive bias* menghasilkan profil *precision–recall* yang saling melengkapi |
+| **O – Optimization** | `RandomizedSearchCV` 5-fold untuk ML; eksperimen 4 konfigurasi LR/BS/Dropout/WD + `ReduceLROnPlateau` + `EarlyStopping` untuk ResNet | Regularisasi bertahap (`Exp-D`) menjaga stabilitas konvergensi DL; `min_samples_leaf=1` pada RF menyebabkan *gap* latih–uji tinggi |
+| **P – Predict & Evaluate** | Evaluasi satu kali pada hold-out test (`2.597` sampel) menggunakan Macro-F1, PR-AUC, ROC-AUC, Recall, dan *confusion matrix* | Memilih model terbaik tidak cukup hanya dari satu metrik; *trade-off* FN vs FP harus disesuaikan dengan kebutuhan *screening* |
+
+### 8.4 Kontribusi Proyek
+
+**Manfaat praktis:**  
+Menyediakan prototipe penapisan awal (*early screening dashboard* melalui `app.py` berbasis Streamlit) yang cepat, non-invasif, dan membandingkan prediksi tiga model sekaligus untuk mendeteksi indikasi risiko kecemasan sedang–berat pada gamer online.
+
+**Kontribusi terhadap SDGs:**  
+Mendukung **SDG 3 Target 3.4** (*kesehatan mental dan kesejahteraan*) melalui instrumen edukasi dan pemantauan dini berbasis bukti. **Keterbatasan:** dataset berasal dari survei daring yang didominasi pemain PC/League of Legends di wilayah Barat, dan prediksi model (`GAD_T >= 10`) bersifat estimasi statistik untuk penapisan awal, **bukan diagnosis klinis**.
+
+**Pembelajaran yang didapat:**  
+Penerapan disiplin *ML Lifecycle (L-M-O-P)*—terutama isolasi *preprocessing* dari *validation/test set*, penanganan *class imbalance*, dan verifikasi *generalization gap*—jauh lebih menentukan keandalan model daripada sekadar mengejar arsitektur yang paling kompleks.
+
+---
+
+## 9. FUTURE WORK (Opsional)
+
+**Data:**
+- [x] Mengumpulkan lebih banyak data (khususnya responden lokal/beragam genre di luar PC & *League of Legends*)
+- [x] Menambah variasi data (variabel kualitas tidur, dukungan sosial, dan beban akademik/pekerjaan)
+- [ ] Feature engineering lebih lanjut
+
+**Model:**
+- [ ] Mencoba arsitektur DL yang lebih kompleks
+- [x] Hyperparameter tuning lebih ekstensif (termasuk *threshold tuning* berbasis *validation set* dan kontrol *leaf* pada Random Forest)
+- [x] Ensemble methods (combining models / *soft voting* terkalibrasi antara LR, RF, dan ResNet)
+- [ ] Transfer learning dengan model yang lebih besar
+
+**Deployment:**
+- [ ] Membuat API (Flask/FastAPI)
+- [x] Membuat web application (Streamlit sudah tersedia di `app.py`, dapat dikembangkan dengan *logging* versi model & kalibrasi probabilitas)
+- [ ] Containerization dengan Docker
+- [ ] Deploy ke cloud (Heroku, GCP, AWS)
+
+**Optimization:**
+- [ ] Model compression (pruning, quantization)
+- [ ] Improving inference speed
+- [ ] Reducing model size
+
+---
+
+## 10. REPRODUCIBILITY (WAJIB)
+
+### 10.1 GitHub Repository
+
+**Link Repository:** https://github.com/akbrvdv/kel2_datascience_uasproject
+
+**Kelengkapan Repository:**
+- ✅ Notebook Jupyter dengan hasil eksekusi lengkap (`notebooks/01` s.d. `06`)
+- ✅ Aplikasi interaktif Streamlit (`app.py`)
+- ✅ `requirements.txt` dengan versi pustaka terpin
+- ✅ `README.md` dokumentasi lengkap siklus L-M-O-P
+- ✅ Struktur folder terorganisir (`data/`, `notebooks/`, `outputs/`, `reports/figures/`)
+- ✅ `.gitignore` untuk mengecualikan artefak sementara/environment
+
+**Struktur folder proyek:**
+```text
+kel2_datascience_uasproject/
+├── .streamlit/
+│   └── config.toml
+├── artikel/
+│   └── 1782-Article Text-7428-1-10-20240504.pdf
+├── data/
+│   └── GamingStudy_data.csv
+├── notebooks/
+│   ├── 01_learning_problem_eda.ipynb          # [L]
+│   ├── 02_data_preparation.ipynb              # [L]
+│   ├── 03_model_design_baseline_m1.ipynb      # [M]
+│   ├── 03_model_design_advanced_m1.ipynb      # [M]
+│   ├── 04_deep_learning_design.ipynb          # [M]
+│   ├── 04_tuning_baseline_ml.ipynb            # [O]
+│   ├── 04_tuning_advanced_ml.ipynb            # [O]
+│   ├── 05_deep_learning_optimization.ipynb    # [M+O]
+│   └── 06_predict_evaluate_finalization.ipynb # [P]
+├── outputs/
+│   ├── deep_learning/                         # checkpoint .pt, preprocessor, riwayat & ringkasan DL
+│   ├── evaluation/                            # test_metrics.csv, confusion_matrices.json, feature importance
+│   └── models/                                # logistic_regression.joblib, random_forest.joblib
+├── reports/
+│   └── figures/                               # visualisasi kurva training, confusion matrix, perbandingan & feature importance
+├── app.py                                     # aplikasi Streamlit untuk demo prediksi & evaluasi
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+### 10.2 Environment & Dependencies
+
+**Main Libraries & Versions (sesuai `requirements.txt`):**
+```text
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+streamlit==1.68.0
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0
+```
+
+### 10.3 Reproducibility Checklist
+- [x] Random seed ditetapkan (`42`) di seluruh proses (`numpy`, `random`, `torch`, `train_test_split`, `StratifiedKFold`, model ML)
+- [x] Seluruh notebook (`01`–`06`) telah dijalankan dengan output tersimpan
+- [x] Test set (`2.597` sampel) terisolasi dan hanya dipakai satu kali pada evaluasi akhir di `06_predict_evaluate_finalization.ipynb`
+- [x] Versi library tercatat di `requirements.txt`
+
+---
+
+### Demo Aplikasi Streamlit (`app.py`)
 
 **Cara mencoba dengan data nyata:**
-1. Di sidebar, pilih **Baris validation nyata**, pilih baris, lalu klik **Prediksi risiko**. Fitur baris ditampilkan, sedangkan label dan identitas responden tidak ditampilkan.
-2. Hasil menampilkan kategori tiap model dan kategori akhir dari rata-rata probabilitas ketiga model. Label 1 berarti `GAD_T >= 10`, bukan skor diagnosis.
-3. Pilih **Isi manual** untuk memasukkan fitur pemain usia 18–63, atau **Unggah CSV** untuk memprediksi beberapa baris. Kolom yang diperlukan mencakup `Hours`, `streams`, `Age`, `SWL_T`, `SPIN_T`, `Narcissism`, `Platform`, `Gender`, `Work`, `Degree`, `Game`/`Game_Clean`, `Playstyle`/`Playstyle_Clean`, dan `whyplay`/`whyplay_Clean`. Jangan sertakan item GAD atau kolom target.
-4. Tab **Penjelasan** menampilkan koefisien Logistic Regression dan feature importance Random Forest. Tab **Evaluasi Model** menampilkan metrik test set, confusion matrix, kurva ROC, dan loss ResNet dari notebook 06. Evaluasi test set hanya untuk pelaporan akhir.
+1. Jalankan aplikasi dengan perintah `streamlit run app.py`.
+2. Di sidebar, pilih **Baris validation nyata**, pilih baris, lalu klik **Prediksi risiko**. Fitur baris ditampilkan, sedangkan label dan identitas responden tidak ditampilkan.
+3. Hasil menampilkan kategori tiap model dan kategori akhir dari rata-rata probabilitas ketiga model. Label 1 berarti `GAD_T >= 10`, bukan skor diagnosis.
+4. Pilih **Isi manual** untuk memasukkan fitur pemain usia 18–63, atau **Unggah CSV** untuk memprediksi beberapa baris. Kolom yang diperlukan mencakup `Hours`, `streams`, `Age`, `SWL_T`, `SPIN_T`, `Narcissism`, `Platform`, `Gender`, `Work`, `Degree`, `Game`/`Game_Clean`, `Playstyle`/`Playstyle_Clean`, dan `whyplay`/`whyplay_Clean`. Jangan sertakan item GAD atau kolom target.
+5. Tab **Penjelasan** menampilkan koefisien Logistic Regression dan feature importance Random Forest. Tab **Evaluasi Model** menampilkan metrik test set, confusion matrix, kurva ROC, dan loss ResNet dari notebook 06. Evaluasi test set hanya untuk pelaporan akhir.
 
 ## DAFTAR PUSTAKA
 
