@@ -12,7 +12,7 @@
 **Dosen Pengampu:** Gus Nanang Syaifuddiin, S.Kom., M.Kom.  
 **Tahun Akademik:** 2026/2027, Semester Gasal (Semester 5)  
 **Link GitHub Repository:** https://github.com/akbrvdv/kel2_datascience_uasproject  
-**Link Video Pembahasan:** [URL Video YouTube/Drive - Tersedia pada Tahap Final Evaluasi]  
+**Link Video Pembahasan:** https://drive.google.com/drive/folders/1QfSeahSOzQazjdMNrzc7hcwQAUUGEX9m?usp=drive_link  
 **SDG yang Dipilih:** SDG 3 – Kehidupan Sehat dan Sejahtera (Good Health and Well-being)  
 **Target SDG yang Relevan:** Target 3.4 – Mengurangi sepertiga dari kematian dini akibat penyakit tidak menular melalui pencegahan dan pengobatan, serta meningkatkan kesehatan mental dan kesejahteraan.
 
